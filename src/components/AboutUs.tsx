@@ -1,25 +1,51 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const AboutUs = () => {
   const navigate = useNavigate();
+
+  const { data: page } = useQuery({
+    queryKey: ["page", "quem-somos"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("pages")
+        .select("*")
+        .eq("slug", "quem-somos")
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
 
   return (
     <section id="quem-somos" className="py-20 px-4">
       <div className="container mx-auto max-w-5xl">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div className="animate-fade-in">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">Quem Somos</h2>
-            <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-              A Israel Travel é uma agência especializada em viagens para a Terra Santa, 
-              com anos de experiência em proporcionar experiências transformadoras e 
-              inesquecíveis para nossos clientes.
-            </p>
-            <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-              Nossa missão é conectar pessoas aos lugares sagrados de Israel, oferecendo 
-              roteiros cuidadosamente planejados e suporte completo em todas as etapas 
-              da jornada.
-            </p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              {page?.title || "Quem Somos"}
+            </h2>
+            {page?.content ? (
+              <div 
+                className="text-lg text-muted-foreground mb-8 leading-relaxed prose prose-lg max-w-none"
+                dangerouslySetInnerHTML={{ __html: page.content }}
+              />
+            ) : (
+              <>
+                <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
+                  A Israel Travel é uma agência especializada em viagens para a Terra Santa, 
+                  com anos de experiência em proporcionar experiências transformadoras e 
+                  inesquecíveis para nossos clientes.
+                </p>
+                <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
+                  Nossa missão é conectar pessoas aos lugares sagrados de Israel, oferecendo 
+                  roteiros cuidadosamente planejados e suporte completo em todas as etapas 
+                  da jornada.
+                </p>
+              </>
+            )}
             <Button 
               size="lg"
               onClick={() => navigate("/quem-somos")}
