@@ -14,210 +14,16 @@ export type Database = {
   }
   public: {
     Tables: {
-      contact_leads: {
-        Row: {
-          created_at: string
-          email: string
-          id: string
-          message: string
-          name: string
-          whatsapp: string | null
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          id?: string
-          message: string
-          name: string
-          whatsapp?: string | null
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          id?: string
-          message?: string
-          name?: string
-          whatsapp?: string | null
-        }
-        Relationships: []
-      }
-      gallery_images: {
-        Row: {
-          alt_text: string | null
-          created_at: string
-          id: string
-          order_index: number | null
-          url: string
-        }
-        Insert: {
-          alt_text?: string | null
-          created_at?: string
-          id?: string
-          order_index?: number | null
-          url: string
-        }
-        Update: {
-          alt_text?: string | null
-          created_at?: string
-          id?: string
-          order_index?: number | null
-          url?: string
-        }
-        Relationships: []
-      }
-      pages: {
-        Row: {
-          content: string
-          id: string
-          slug: string
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          content: string
-          id?: string
-          slug: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          content?: string
-          id?: string
-          slug?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      profiles: {
-        Row: {
-          address: string | null
-          created_at: string
-          email: string
-          full_name: string | null
-          id: string
-          phone: string | null
-          updated_at: string
-        }
-        Insert: {
-          address?: string | null
-          created_at?: string
-          email: string
-          full_name?: string | null
-          id: string
-          phone?: string | null
-          updated_at?: string
-        }
-        Update: {
-          address?: string | null
-          created_at?: string
-          email?: string
-          full_name?: string | null
-          id?: string
-          phone?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      testimonials: {
-        Row: {
-          created_at: string
-          id: string
-          thumbnail_url: string | null
-          title: string
-          video_url: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          thumbnail_url?: string | null
-          title: string
-          video_url: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          thumbnail_url?: string | null
-          title?: string
-          video_url?: string
-        }
-        Relationships: []
-      }
-      travel_groups: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          image_url: string | null
-          itinerary: string | null
-          price: number | null
-          status: string
-          title: string
-          updated_at: string
-          year: number
-        }
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          itinerary?: string | null
-          price?: number | null
-          status?: string
-          title: string
-          updated_at?: string
-          year: number
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          itinerary?: string | null
-          price?: number | null
-          status?: string
-          title?: string
-          updated_at?: string
-          year?: number
-        }
-        Relationships: []
-      }
-      user_roles: {
-        Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
-      app_role: "admin" | "user" | "cliente"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -344,8 +150,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["admin", "user", "cliente"],
-    },
+    Enums: {},
   },
 } as const
