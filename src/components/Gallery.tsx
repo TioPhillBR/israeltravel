@@ -1,11 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { X, Search } from "lucide-react";
+import { 
+  Pagination, 
+  PaginationContent, 
+  PaginationItem, 
+  PaginationLink, 
+  PaginationNext, 
+  PaginationPrevious 
+} from "@/components/ui/pagination";
 
 export const Gallery = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 12;
   
   const { data: images, isLoading } = useQuery({
     queryKey: ["gallery-images"],
@@ -21,6 +33,20 @@ export const Gallery = () => {
     },
   });
 
+  const filteredImages = useMemo(() => {
+    if (!images) return [];
+    
+    return images.filter(image => 
+      image.alt_text?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [images, searchTerm]);
+
+  const totalPages = Math.ceil(filteredImages.length / itemsPerPage);
+  const paginatedImages = filteredImages.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   if (isLoading || !images || images.length === 0) {
     return null;
   }
@@ -29,15 +55,31 @@ export const Gallery = () => {
     <>
       <section id="galeria" className="py-20 px-4">
         <div className="container mx-auto max-w-7xl">
-          <div className="text-center mb-12 animate-fade-in">
+          <div className="text-center mb-8 animate-fade-in">
             <h2 className="text-4xl md:text-5xl font-bold mb-4">Galeria de Fotos</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Momentos inesquecíveis de nossas viagens
             </p>
           </div>
 
+          <div className="mb-8 max-w-md mx-auto">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+              <Input
+                type="text"
+                placeholder="Buscar fotos..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {images.map((image, index) => (
+            {paginatedImages.map((image, index) => (
               <div
                 key={image.id}
                 className="aspect-square overflow-hidden rounded-lg cursor-pointer group animate-fade-in"
@@ -52,6 +94,48 @@ export const Gallery = () => {
               </div>
             ))}
           </div>
+
+          {filteredImages.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">
+                {searchTerm ? "Nenhuma foto encontrada." : "Nenhuma imagem disponível."}
+              </p>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="mt-12">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious 
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                    />
+                  </PaginationItem>
+                  
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        onClick={() => setCurrentPage(page)}
+                        isActive={currentPage === page}
+                        className="cursor-pointer"
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  
+                  <PaginationItem>
+                    <PaginationNext 
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
         </div>
       </section>
 
