@@ -9,10 +9,15 @@ import { toast } from "sonner";
 import logo from "@/assets/logo.avif";
 import { z } from "zod";
 
-const authSchema = z.object({
+const loginSchema = z.object({
   email: z.string().email("Email inválido").max(255),
   password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres").max(100),
-  fullName: z.string().min(2, "Nome deve ter pelo menos 2 caracteres").max(100).optional(),
+});
+
+const signupSchema = z.object({
+  email: z.string().email("Email inválido").max(255),
+  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres").max(100),
+  fullName: z.string().min(2, "Nome deve ter pelo menos 2 caracteres").max(100),
 });
 
 const Auth = () => {
@@ -40,7 +45,9 @@ const Auth = () => {
     e.preventDefault();
     
     try {
-      const validatedData = authSchema.parse(formData);
+      const validatedData = isLogin 
+        ? loginSchema.parse(formData)
+        : signupSchema.parse(formData);
       setIsLoading(true);
 
       if (isLogin) {
