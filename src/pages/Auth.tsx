@@ -51,21 +51,39 @@ const Auth = () => {
       setIsLoading(true);
 
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: validatedData.email,
           password: validatedData.password,
         });
 
         if (error) throw error;
-        toast.success("Login realizado com sucesso!");
+        
+        // Verificar a role do usuário para redirecionar
+        if (data.user) {
+          const { data: roleData } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", data.user.id)
+            .single();
+          
+          toast.success("Login realizado com sucesso!");
+          
+          // Redirecionar baseado na role
+          if (roleData?.role === "admin") {
+            navigate("/admin");
+          } else {
+            navigate("/");
+          }
+        }
       } else {
+        const signupData = validatedData as z.infer<typeof signupSchema>;
         const { error } = await supabase.auth.signUp({
-          email: validatedData.email,
-          password: validatedData.password,
+          email: signupData.email,
+          password: signupData.password,
           options: {
             emailRedirectTo: `${window.location.origin}/admin`,
             data: {
-              full_name: validatedData.fullName,
+              full_name: signupData.fullName,
             },
           },
         });
