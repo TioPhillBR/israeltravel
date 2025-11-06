@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, Plane, Hotel, Bus, CreditCard } from "lucide-react";
+import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, Plane, Hotel, Bus, CreditCard, FileText, Image as ImageIcon } from "lucide-react";
 
 const GroupDetails = () => {
   const { id } = useParams();
@@ -122,38 +122,19 @@ const GroupDetails = () => {
           <Separator className="my-12" />
 
           {/* Principais Lugares do Roteiro */}
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6">Principais Lugares do Roteiro</h2>
-            <div className="grid md:grid-cols-2 gap-3">
-              {[
-                "Jerusalém - Cidade Velha",
-                "Muro das Lamentações",
-                "Santo Sepulcro",
-                "Via Dolorosa",
-                "Monte das Oliveiras",
-                "Jardim do Getsêmani",
-                "Monte Sião",
-                "Belém - Basílica da Natividade",
-                "Mar Morto",
-                "Massada",
-                "Nazaré - Basílica da Anunciação",
-                "Caná da Galileia",
-                "Mar da Galileia",
-                "Monte das Bem-Aventuranças",
-                "Cafarnaum",
-                "Rio Jordão",
-                "Cesareia Marítima",
-                "Haifa - Jardins Bahá'í",
-                "Jaffa - Cidade Antiga",
-                "Tel Aviv"
-              ].map((place, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
-                  <MapPin className="h-5 w-5 text-primary flex-shrink-0" />
-                  <span className="text-sm font-medium">{place}</span>
-                </div>
-              ))}
+          {group.destinations && group.destinations.length > 0 && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6">Principais Lugares do Roteiro</h2>
+              <div className="grid md:grid-cols-2 gap-3">
+                {group.destinations.map((place: string, index: number) => (
+                  <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
+                    <MapPin className="h-5 w-5 text-primary flex-shrink-0" />
+                    <span className="text-sm font-medium">{place}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <Separator className="my-12" />
 
@@ -188,51 +169,43 @@ const GroupDetails = () => {
           <Separator className="my-12" />
 
           {/* O que está incluído e não incluído */}
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6">O que está incluído</h2>
-            <div className="grid md:grid-cols-2 gap-8">
-              {/* Incluído */}
-              <div>
-                <h3 className="text-lg font-semibold mb-4 text-green-600 dark:text-green-400">✓ Inclusos</h3>
-                <div className="space-y-3">
-                  {[
-                    "Hospedagem em hotéis 4 estrelas",
-                    "Café da manhã diário",
-                    "Transporte em ônibus climatizado",
-                    "Guia brasileiro especializado",
-                    "Seguro viagem completo",
-                    "Ingressos para todos os locais",
-                    "Transfer aeroporto/hotel/aeroporto"
-                  ].map((item, index) => (
-                    <div key={index} className="flex items-start gap-3">
-                      <Check className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
-                      <span className="text-sm">{item}</span>
+          {((group.included_items && group.included_items.length > 0) || 
+            (group.not_included_items && group.not_included_items.length > 0)) && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6">O que está incluído</h2>
+              <div className="grid md:grid-cols-2 gap-8">
+                {/* Incluído */}
+                {group.included_items && group.included_items.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4 text-green-600 dark:text-green-400">✓ Inclusos</h3>
+                    <div className="space-y-3">
+                      {group.included_items.map((item: string, index: number) => (
+                        <div key={index} className="flex items-start gap-3">
+                          <Check className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+                          <span className="text-sm">{item}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                )}
 
-              {/* Não incluído */}
-              <div>
-                <h3 className="text-lg font-semibold mb-4 text-red-600 dark:text-red-400">✗ Não Inclusos</h3>
-                <div className="space-y-3">
-                  {[
-                    "Passagem aérea internacional",
-                    "Almoços e jantares",
-                    "Bebidas nas refeições",
-                    "Despesas pessoais",
-                    "Gorjetas opcionais",
-                    "Documentação (passaporte, visto)"
-                  ].map((item, index) => (
-                    <div key={index} className="flex items-start gap-3">
-                      <X className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
-                      <span className="text-sm">{item}</span>
+                {/* Não incluído */}
+                {group.not_included_items && group.not_included_items.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4 text-red-600 dark:text-red-400">✗ Não Inclusos</h3>
+                    <div className="space-y-3">
+                      {group.not_included_items.map((item: string, index: number) => (
+                        <div key={index} className="flex items-start gap-3">
+                          <X className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
+                          <span className="text-sm">{item}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
 
           <Separator className="my-12" />
 
@@ -257,6 +230,106 @@ const GroupDetails = () => {
               </CardContent>
             </Card>
           </div>
+
+          <Separator className="my-12" />
+
+          {/* Cronograma Dia a Dia */}
+          {group.daily_schedule && group.daily_schedule.length > 0 && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6">Cronograma Dia a Dia</h2>
+              <div className="space-y-4">
+                {group.daily_schedule.map((day: any, index: number) => (
+                  <Card key={index}>
+                    <CardContent className="pt-6">
+                      <div className="flex gap-4">
+                        <div className="flex-shrink-0">
+                          <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold">
+                            {day.day}
+                          </div>
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-lg mb-2">{day.title}</h3>
+                          <p className="text-muted-foreground whitespace-pre-line">{day.description}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Separator className="my-12" />
+
+          {/* Galeria de Fotos do Grupo */}
+          {group.gallery_images && group.gallery_images.length > 0 && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <ImageIcon className="h-6 w-6" />
+                Galeria de Fotos
+              </h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {group.gallery_images.map((image: string, index: number) => (
+                  <div key={index} className="aspect-square rounded-lg overflow-hidden shadow-medium hover:shadow-large transition-all">
+                    <img
+                      src={image}
+                      alt={`Galeria ${index + 1}`}
+                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Separator className="my-12" />
+
+          {/* Documentos e Requisitos */}
+          {group.documents_requirements && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <FileText className="h-6 w-6" />
+                Documentos e Requisitos
+              </h2>
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-muted-foreground whitespace-pre-line leading-relaxed">
+                    {group.documents_requirements}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          <Separator className="my-12" />
+
+          {/* Depoimentos de Participantes */}
+          {group.testimonials && group.testimonials.length > 0 && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6">Depoimentos de Participantes</h2>
+              <div className="grid md:grid-cols-2 gap-6">
+                {group.testimonials.map((testimonial: any, index: number) => (
+                  <Card key={index}>
+                    <CardContent className="pt-6">
+                      <div className="flex items-start gap-4">
+                        {testimonial.image && (
+                          <img
+                            src={testimonial.image}
+                            alt={testimonial.name}
+                            className="w-16 h-16 rounded-full object-cover"
+                          />
+                        )}
+                        <div className="flex-1">
+                          <p className="text-muted-foreground italic mb-3">"{testimonial.text}"</p>
+                          <p className="font-semibold text-primary">— {testimonial.name}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
 
           <Separator className="my-12" />
 

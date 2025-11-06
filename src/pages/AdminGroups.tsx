@@ -9,7 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Pencil, Trash2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ArrowLeft, Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -26,7 +27,21 @@ const AdminGroups = () => {
     price: "",
     status: "open",
     itinerary: "",
+    destinations: [] as string[],
+    included_items: [] as string[],
+    not_included_items: [] as string[],
+    daily_schedule: [] as Array<{ day: number; title: string; description: string }>,
+    documents_requirements: "",
+    gallery_images: [] as string[],
+    testimonials: [] as Array<{ name: string; text: string; image?: string }>,
   });
+
+  const [newDestination, setNewDestination] = useState("");
+  const [newIncluded, setNewIncluded] = useState("");
+  const [newNotIncluded, setNewNotIncluded] = useState("");
+  const [newGalleryImage, setNewGalleryImage] = useState("");
+  const [newSchedule, setNewSchedule] = useState({ day: 1, title: "", description: "" });
+  const [newTestimonial, setNewTestimonial] = useState({ name: "", text: "", image: "" });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -104,8 +119,21 @@ const AdminGroups = () => {
       price: "",
       status: "open",
       itinerary: "",
+      destinations: [],
+      included_items: [],
+      not_included_items: [],
+      daily_schedule: [],
+      documents_requirements: "",
+      gallery_images: [],
+      testimonials: [],
     });
     setEditingId(null);
+    setNewDestination("");
+    setNewIncluded("");
+    setNewNotIncluded("");
+    setNewGalleryImage("");
+    setNewSchedule({ day: 1, title: "", description: "" });
+    setNewTestimonial({ name: "", text: "", image: "" });
   };
 
   const handleEdit = (group: any) => {
@@ -117,6 +145,13 @@ const AdminGroups = () => {
       price: group.price?.toString() || "",
       status: group.status,
       itinerary: group.itinerary || "",
+      destinations: group.destinations || [],
+      included_items: group.included_items || [],
+      not_included_items: group.not_included_items || [],
+      daily_schedule: group.daily_schedule || [],
+      documents_requirements: group.documents_requirements || "",
+      gallery_images: group.gallery_images || [],
+      testimonials: group.testimonials || [],
     });
     setEditingId(group.id);
     setIsDialogOpen(true);
@@ -154,83 +189,365 @@ const AdminGroups = () => {
                   Novo Grupo
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>{editingId ? "Editar Grupo" : "Novo Grupo"}</DialogTitle>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <Label htmlFor="title">Título</Label>
-                    <Input
-                      id="title"
-                      value={formData.title}
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="description">Descrição</Label>
-                    <Textarea
-                      id="description"
-                      value={formData.description}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      rows={3}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="image_url">URL da Imagem</Label>
-                    <Input
-                      id="image_url"
-                      value={formData.image_url}
-                      onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="year">Ano</Label>
-                      <Input
-                        id="year"
-                        type="number"
-                        value={formData.year}
-                        onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) })}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="price">Preço</Label>
-                      <Input
-                        id="price"
-                        type="number"
-                        step="0.01"
-                        value={formData.price}
-                        onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <Label htmlFor="status">Status</Label>
-                    <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="open">Aberto</SelectItem>
-                        <SelectItem value="closed">Fechado</SelectItem>
-                        <SelectItem value="full">Lotado</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="itinerary">Roteiro</Label>
-                    <Textarea
-                      id="itinerary"
-                      value={formData.itinerary}
-                      onChange={(e) => setFormData({ ...formData, itinerary: e.target.value })}
-                      rows={5}
-                    />
-                  </div>
-                  <Button type="submit" className="w-full">
-                    {editingId ? "Atualizar" : "Criar"}
+                <form onSubmit={handleSubmit}>
+                  <Tabs defaultValue="basic" className="w-full">
+                    <TabsList className="grid w-full grid-cols-5">
+                      <TabsTrigger value="basic">Básico</TabsTrigger>
+                      <TabsTrigger value="content">Conteúdo</TabsTrigger>
+                      <TabsTrigger value="schedule">Cronograma</TabsTrigger>
+                      <TabsTrigger value="gallery">Galeria</TabsTrigger>
+                      <TabsTrigger value="testimonials">Depoimentos</TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="basic" className="space-y-4 mt-4">
+                      <div>
+                        <Label htmlFor="title">Título</Label>
+                        <Input
+                          id="title"
+                          value={formData.title}
+                          onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="description">Descrição</Label>
+                        <Textarea
+                          id="description"
+                          value={formData.description}
+                          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                          rows={3}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="image_url">URL da Imagem Principal</Label>
+                        <Input
+                          id="image_url"
+                          value={formData.image_url}
+                          onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="year">Ano</Label>
+                          <Input
+                            id="year"
+                            type="number"
+                            value={formData.year}
+                            onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="price">Preço</Label>
+                          <Input
+                            id="price"
+                            type="number"
+                            step="0.01"
+                            value={formData.price}
+                            onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label htmlFor="status">Status</Label>
+                        <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value })}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="open">Aberto</SelectItem>
+                            <SelectItem value="closed">Fechado</SelectItem>
+                            <SelectItem value="full">Lotado</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label htmlFor="itinerary">Roteiro Resumido</Label>
+                        <Textarea
+                          id="itinerary"
+                          value={formData.itinerary}
+                          onChange={(e) => setFormData({ ...formData, itinerary: e.target.value })}
+                          rows={5}
+                        />
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="content" className="space-y-4 mt-4">
+                      <div>
+                        <Label>Destinos</Label>
+                        <div className="flex gap-2 mb-2">
+                          <Input
+                            placeholder="Adicionar destino"
+                            value={newDestination}
+                            onChange={(e) => setNewDestination(e.target.value)}
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                if (newDestination.trim()) {
+                                  setFormData({ ...formData, destinations: [...formData.destinations, newDestination.trim()] });
+                                  setNewDestination("");
+                                }
+                              }
+                            }}
+                          />
+                          <Button type="button" onClick={() => {
+                            if (newDestination.trim()) {
+                              setFormData({ ...formData, destinations: [...formData.destinations, newDestination.trim()] });
+                              setNewDestination("");
+                            }
+                          }}>Adicionar</Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {formData.destinations.map((dest, idx) => (
+                            <div key={idx} className="bg-secondary px-3 py-1 rounded-md flex items-center gap-2">
+                              <span className="text-sm">{dest}</span>
+                              <X className="h-3 w-3 cursor-pointer" onClick={() => {
+                                setFormData({ ...formData, destinations: formData.destinations.filter((_, i) => i !== idx) });
+                              }} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label>Itens Inclusos</Label>
+                        <div className="flex gap-2 mb-2">
+                          <Input
+                            placeholder="Adicionar item incluso"
+                            value={newIncluded}
+                            onChange={(e) => setNewIncluded(e.target.value)}
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                if (newIncluded.trim()) {
+                                  setFormData({ ...formData, included_items: [...formData.included_items, newIncluded.trim()] });
+                                  setNewIncluded("");
+                                }
+                              }
+                            }}
+                          />
+                          <Button type="button" onClick={() => {
+                            if (newIncluded.trim()) {
+                              setFormData({ ...formData, included_items: [...formData.included_items, newIncluded.trim()] });
+                              setNewIncluded("");
+                            }
+                          }}>Adicionar</Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {formData.included_items.map((item, idx) => (
+                            <div key={idx} className="bg-secondary px-3 py-1 rounded-md flex items-center gap-2">
+                              <span className="text-sm">{item}</span>
+                              <X className="h-3 w-3 cursor-pointer" onClick={() => {
+                                setFormData({ ...formData, included_items: formData.included_items.filter((_, i) => i !== idx) });
+                              }} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label>Itens NÃO Inclusos</Label>
+                        <div className="flex gap-2 mb-2">
+                          <Input
+                            placeholder="Adicionar item não incluso"
+                            value={newNotIncluded}
+                            onChange={(e) => setNewNotIncluded(e.target.value)}
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                if (newNotIncluded.trim()) {
+                                  setFormData({ ...formData, not_included_items: [...formData.not_included_items, newNotIncluded.trim()] });
+                                  setNewNotIncluded("");
+                                }
+                              }
+                            }}
+                          />
+                          <Button type="button" onClick={() => {
+                            if (newNotIncluded.trim()) {
+                              setFormData({ ...formData, not_included_items: [...formData.not_included_items, newNotIncluded.trim()] });
+                              setNewNotIncluded("");
+                            }
+                          }}>Adicionar</Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {formData.not_included_items.map((item, idx) => (
+                            <div key={idx} className="bg-secondary px-3 py-1 rounded-md flex items-center gap-2">
+                              <span className="text-sm">{item}</span>
+                              <X className="h-3 w-3 cursor-pointer" onClick={() => {
+                                setFormData({ ...formData, not_included_items: formData.not_included_items.filter((_, i) => i !== idx) });
+                              }} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="documents_requirements">Documentos e Requisitos</Label>
+                        <Textarea
+                          id="documents_requirements"
+                          value={formData.documents_requirements}
+                          onChange={(e) => setFormData({ ...formData, documents_requirements: e.target.value })}
+                          rows={5}
+                          placeholder="Ex: Passaporte válido por 6 meses, vacinas recomendadas, etc."
+                        />
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="schedule" className="space-y-4 mt-4">
+                      <div>
+                        <Label>Adicionar Dia ao Cronograma</Label>
+                        <div className="space-y-2 mb-4 p-4 border rounded-lg">
+                          <Input
+                            type="number"
+                            placeholder="Dia"
+                            value={newSchedule.day}
+                            onChange={(e) => setNewSchedule({ ...newSchedule, day: parseInt(e.target.value) })}
+                          />
+                          <Input
+                            placeholder="Título do dia"
+                            value={newSchedule.title}
+                            onChange={(e) => setNewSchedule({ ...newSchedule, title: e.target.value })}
+                          />
+                          <Textarea
+                            placeholder="Descrição das atividades"
+                            value={newSchedule.description}
+                            onChange={(e) => setNewSchedule({ ...newSchedule, description: e.target.value })}
+                            rows={3}
+                          />
+                          <Button type="button" onClick={() => {
+                            if (newSchedule.title.trim()) {
+                              setFormData({ 
+                                ...formData, 
+                                daily_schedule: [...formData.daily_schedule, newSchedule].sort((a, b) => a.day - b.day)
+                              });
+                              setNewSchedule({ day: formData.daily_schedule.length + 2, title: "", description: "" });
+                            }
+                          }}>Adicionar Dia</Button>
+                        </div>
+                        <div className="space-y-2">
+                          {formData.daily_schedule.map((schedule, idx) => (
+                            <div key={idx} className="p-3 border rounded-lg">
+                              <div className="flex justify-between items-start">
+                                <div className="flex-1">
+                                  <div className="font-semibold">Dia {schedule.day}: {schedule.title}</div>
+                                  <p className="text-sm text-muted-foreground mt-1">{schedule.description}</p>
+                                </div>
+                                <X className="h-4 w-4 cursor-pointer" onClick={() => {
+                                  setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
+                                }} />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="gallery" className="space-y-4 mt-4">
+                      <div>
+                        <Label>Imagens da Galeria</Label>
+                        <div className="flex gap-2 mb-2">
+                          <Input
+                            placeholder="URL da imagem"
+                            value={newGalleryImage}
+                            onChange={(e) => setNewGalleryImage(e.target.value)}
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                if (newGalleryImage.trim()) {
+                                  setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
+                                  setNewGalleryImage("");
+                                }
+                              }
+                            }}
+                          />
+                          <Button type="button" onClick={() => {
+                            if (newGalleryImage.trim()) {
+                              setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
+                              setNewGalleryImage("");
+                            }
+                          }}>Adicionar</Button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-4">
+                          {formData.gallery_images.map((img, idx) => (
+                            <div key={idx} className="relative group">
+                              <img src={img} alt={`Gallery ${idx}`} className="w-full h-32 object-cover rounded-lg" />
+                              <button
+                                type="button"
+                                className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={() => {
+                                  setFormData({ ...formData, gallery_images: formData.gallery_images.filter((_, i) => i !== idx) });
+                                }}
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="testimonials" className="space-y-4 mt-4">
+                      <div>
+                        <Label>Adicionar Depoimento</Label>
+                        <div className="space-y-2 mb-4 p-4 border rounded-lg">
+                          <Input
+                            placeholder="Nome do participante"
+                            value={newTestimonial.name}
+                            onChange={(e) => setNewTestimonial({ ...newTestimonial, name: e.target.value })}
+                          />
+                          <Textarea
+                            placeholder="Depoimento"
+                            value={newTestimonial.text}
+                            onChange={(e) => setNewTestimonial({ ...newTestimonial, text: e.target.value })}
+                            rows={3}
+                          />
+                          <Input
+                            placeholder="URL da foto (opcional)"
+                            value={newTestimonial.image}
+                            onChange={(e) => setNewTestimonial({ ...newTestimonial, image: e.target.value })}
+                          />
+                          <Button type="button" onClick={() => {
+                            if (newTestimonial.name.trim() && newTestimonial.text.trim()) {
+                              setFormData({ 
+                                ...formData, 
+                                testimonials: [...formData.testimonials, { 
+                                  name: newTestimonial.name, 
+                                  text: newTestimonial.text,
+                                  ...(newTestimonial.image.trim() && { image: newTestimonial.image })
+                                }]
+                              });
+                              setNewTestimonial({ name: "", text: "", image: "" });
+                            }
+                          }}>Adicionar Depoimento</Button>
+                        </div>
+                        <div className="space-y-3">
+                          {formData.testimonials.map((testimonial, idx) => (
+                            <div key={idx} className="p-3 border rounded-lg">
+                              <div className="flex justify-between items-start">
+                                <div className="flex-1">
+                                  <div className="font-semibold">{testimonial.name}</div>
+                                  <p className="text-sm text-muted-foreground mt-1">{testimonial.text}</p>
+                                  {testimonial.image && (
+                                    <img src={testimonial.image} alt={testimonial.name} className="w-16 h-16 rounded-full mt-2 object-cover" />
+                                  )}
+                                </div>
+                                <X className="h-4 w-4 cursor-pointer" onClick={() => {
+                                  setFormData({ ...formData, testimonials: formData.testimonials.filter((_, i) => i !== idx) });
+                                }} />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+
+                  <Button type="submit" className="w-full mt-6">
+                    {editingId ? "Atualizar Grupo" : "Criar Grupo"}
                   </Button>
                 </form>
               </DialogContent>
