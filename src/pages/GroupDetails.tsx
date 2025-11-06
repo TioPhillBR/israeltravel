@@ -268,14 +268,21 @@ const GroupDetails = () => {
                 <ImageIcon className="h-6 w-6" />
                 Galeria de Fotos
               </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {group.gallery_images.map((image: string, index: number) => (
-                  <div key={index} className="aspect-square rounded-lg overflow-hidden shadow-medium hover:shadow-large transition-all">
-                    <img
-                      src={image}
-                      alt={`Galeria ${index + 1}`}
-                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
-                    />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {group.gallery_images.map((image: any, index: number) => (
+                  <div key={index} className="group relative">
+                    <div className="aspect-video rounded-lg overflow-hidden shadow-medium hover:shadow-large transition-all">
+                      <img
+                        src={typeof image === 'string' ? image : image.url}
+                        alt={typeof image === 'string' ? `Galeria ${index + 1}` : image.caption}
+                        className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+                    {typeof image === 'object' && image.caption && (
+                      <p className="mt-2 text-sm text-muted-foreground text-center px-2">
+                        {image.caption}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

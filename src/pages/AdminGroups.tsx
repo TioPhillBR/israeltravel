@@ -32,14 +32,14 @@ const AdminGroups = () => {
     not_included_items: [] as string[],
     daily_schedule: [] as Array<{ day: number; title: string; description: string }>,
     documents_requirements: "",
-    gallery_images: [] as string[],
+    gallery_images: [] as Array<{ url: string; caption: string }>,
     testimonials: [] as Array<{ name: string; text: string; image?: string }>,
   });
 
   const [newDestination, setNewDestination] = useState("");
   const [newIncluded, setNewIncluded] = useState("");
   const [newNotIncluded, setNewNotIncluded] = useState("");
-  const [newGalleryImage, setNewGalleryImage] = useState("");
+  const [newGalleryImage, setNewGalleryImage] = useState({ url: "", caption: "" });
   const [newSchedule, setNewSchedule] = useState({ day: 1, title: "", description: "" });
   const [newTestimonial, setNewTestimonial] = useState({ name: "", text: "", image: "" });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -132,7 +132,7 @@ const AdminGroups = () => {
     setNewDestination("");
     setNewIncluded("");
     setNewNotIncluded("");
-    setNewGalleryImage("");
+    setNewGalleryImage({ url: "", caption: "" });
     setNewSchedule({ day: 1, title: "", description: "" });
     setNewTestimonial({ name: "", text: "", image: "" });
   };
@@ -200,8 +200,9 @@ const AdminGroups = () => {
         .from('travel-images')
         .getPublicUrl(filePath);
 
-      setFormData({ ...formData, gallery_images: [...formData.gallery_images, publicUrl] });
-      toast.success("Imagem enviada com sucesso!");
+      // Add with empty caption (user will fill it in)
+      setFormData({ ...formData, gallery_images: [...formData.gallery_images, { url: publicUrl, caption: "" }] });
+      toast.success("Imagem enviada! Adicione uma legenda.");
     } catch (error) {
       console.error('Error uploading image:', error);
       toast.error("Erro ao enviar imagem");
@@ -531,35 +532,43 @@ const AdminGroups = () => {
                         {/* Ou adicionar por URL */}
                         <div className="mb-4">
                           <Label className="text-sm text-muted-foreground mb-2 block">Ou adicionar por URL</Label>
-                          <div className="flex gap-2">
+                          <div className="space-y-2 p-4 border rounded-lg">
                             <Input
                               placeholder="URL da imagem"
-                              value={newGalleryImage}
-                              onChange={(e) => setNewGalleryImage(e.target.value)}
-                              onKeyPress={(e) => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault();
-                                  if (newGalleryImage.trim()) {
-                                    setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
-                                    setNewGalleryImage("");
-                                  }
-                                }
-                              }}
+                              value={newGalleryImage.url}
+                              onChange={(e) => setNewGalleryImage({ ...newGalleryImage, url: e.target.value })}
+                            />
+                            <Input
+                              placeholder="Legenda da imagem"
+                              value={newGalleryImage.caption}
+                              onChange={(e) => setNewGalleryImage({ ...newGalleryImage, caption: e.target.value })}
                             />
                             <Button type="button" onClick={() => {
-                              if (newGalleryImage.trim()) {
-                                setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
-                                setNewGalleryImage("");
+                              if (newGalleryImage.url.trim() && newGalleryImage.caption.trim()) {
+                                setFormData({ ...formData, gallery_images: [...formData.gallery_images, { url: newGalleryImage.url.trim(), caption: newGalleryImage.caption.trim() }] });
+                                setNewGalleryImage({ url: "", caption: "" });
                               }
                             }}>Adicionar</Button>
                           </div>
                         </div>
 
                         {/* Grid de imagens */}
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-2 gap-4">
                           {formData.gallery_images.map((img, idx) => (
-                            <div key={idx} className="relative group">
-                              <img src={img} alt={`Gallery ${idx}`} className="w-full h-32 object-cover rounded-lg" />
+                            <div key={idx} className="relative group border rounded-lg overflow-hidden">
+                              <img src={img.url} alt={img.caption} className="w-full h-48 object-cover" />
+                              <div className="p-2 bg-background">
+                                <Input
+                                  placeholder="Editar legenda"
+                                  value={img.caption}
+                                  onChange={(e) => {
+                                    const updatedImages = [...formData.gallery_images];
+                                    updatedImages[idx] = { ...updatedImages[idx], caption: e.target.value };
+                                    setFormData({ ...formData, gallery_images: updatedImages });
+                                  }}
+                                  className="text-sm"
+                                />
+                              </div>
                               <button
                                 type="button"
                                 className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
