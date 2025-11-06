@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check } from "lucide-react";
+import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, Plane, Hotel, Bus, CreditCard } from "lucide-react";
 
 const GroupDetails = () => {
   const { id } = useParams();
@@ -121,55 +121,141 @@ const GroupDetails = () => {
 
           <Separator className="my-12" />
 
-          {/* O que está incluído */}
+          {/* Principais Lugares do Roteiro */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6">O que está incluído</h2>
-            <div className="grid md:grid-cols-2 gap-4">
+            <h2 className="text-2xl font-bold mb-6">Principais Lugares do Roteiro</h2>
+            <div className="grid md:grid-cols-2 gap-3">
+              {[
+                "Jerusalém - Cidade Velha",
+                "Muro das Lamentações",
+                "Santo Sepulcro",
+                "Via Dolorosa",
+                "Monte das Oliveiras",
+                "Jardim do Getsêmani",
+                "Monte Sião",
+                "Belém - Basílica da Natividade",
+                "Mar Morto",
+                "Massada",
+                "Nazaré - Basílica da Anunciação",
+                "Caná da Galileia",
+                "Mar da Galileia",
+                "Monte das Bem-Aventuranças",
+                "Cafarnaum",
+                "Rio Jordão",
+                "Cesareia Marítima",
+                "Haifa - Jardins Bahá'í",
+                "Jaffa - Cidade Antiga",
+                "Tel Aviv"
+              ].map((place, index) => (
+                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
+                  <MapPin className="h-5 w-5 text-primary flex-shrink-0" />
+                  <span className="text-sm font-medium">{place}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Separator className="my-12" />
+
+          {/* Infraestrutura da Viagem */}
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold mb-6">Infraestrutura da Viagem</h2>
+            <div className="grid md:grid-cols-3 gap-6">
               <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Hospedagem</h3>
-                      <p className="text-sm text-muted-foreground">Hotéis confortáveis e bem localizados</p>
-                    </div>
-                  </div>
+                <CardContent className="pt-6 text-center">
+                  <Plane className="h-12 w-12 text-primary mx-auto mb-4" />
+                  <h3 className="font-bold text-lg mb-2">Passagem Aérea</h3>
+                  <p className="text-sm text-muted-foreground">Voos com companhias renomadas</p>
                 </CardContent>
               </Card>
               <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Transporte</h3>
-                      <p className="text-sm text-muted-foreground">Ônibus climatizado durante toda a viagem</p>
-                    </div>
-                  </div>
+                <CardContent className="pt-6 text-center">
+                  <Hotel className="h-12 w-12 text-primary mx-auto mb-4" />
+                  <h3 className="font-bold text-lg mb-2">Hotéis Reservados</h3>
+                  <p className="text-sm text-muted-foreground">Acomodações confortáveis e bem localizadas</p>
                 </CardContent>
               </Card>
               <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Guia Especializado</h3>
-                      <p className="text-sm text-muted-foreground">Acompanhamento com guia brasileiro experiente</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-start gap-3">
-                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Seguro Viagem</h3>
-                      <p className="text-sm text-muted-foreground">Cobertura completa durante toda a viagem</p>
-                    </div>
-                  </div>
+                <CardContent className="pt-6 text-center">
+                  <Bus className="h-12 w-12 text-primary mx-auto mb-4" />
+                  <h3 className="font-bold text-lg mb-2">Transporte</h3>
+                  <p className="text-sm text-muted-foreground">Ônibus climatizado com Wi-Fi</p>
                 </CardContent>
               </Card>
             </div>
+          </div>
+
+          <Separator className="my-12" />
+
+          {/* O que está incluído e não incluído */}
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold mb-6">O que está incluído</h2>
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Incluído */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 text-green-600 dark:text-green-400">✓ Inclusos</h3>
+                <div className="space-y-3">
+                  {[
+                    "Hospedagem em hotéis 4 estrelas",
+                    "Café da manhã diário",
+                    "Transporte em ônibus climatizado",
+                    "Guia brasileiro especializado",
+                    "Seguro viagem completo",
+                    "Ingressos para todos os locais",
+                    "Transfer aeroporto/hotel/aeroporto"
+                  ].map((item, index) => (
+                    <div key={index} className="flex items-start gap-3">
+                      <Check className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+                      <span className="text-sm">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Não incluído */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 text-red-600 dark:text-red-400">✗ Não Inclusos</h3>
+                <div className="space-y-3">
+                  {[
+                    "Passagem aérea internacional",
+                    "Almoços e jantares",
+                    "Bebidas nas refeições",
+                    "Despesas pessoais",
+                    "Gorjetas opcionais",
+                    "Documentação (passaporte, visto)"
+                  ].map((item, index) => (
+                    <div key={index} className="flex items-start gap-3">
+                      <X className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
+                      <span className="text-sm">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <Separator className="my-12" />
+
+          {/* Formas de Pagamento */}
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold mb-6">Formas de Pagamento</h2>
+            <Card className="border-primary/50">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-4 mb-4">
+                  <CreditCard className="h-8 w-8 text-primary" />
+                  <div>
+                    <h3 className="font-bold text-xl">SOB CONSULTA</h3>
+                    <p className="text-sm text-muted-foreground">Entre em contato para conhecer as melhores condições de pagamento</p>
+                  </div>
+                </div>
+                <div className="bg-secondary/30 rounded-lg p-4 mt-4">
+                  <p className="text-sm">
+                    Oferecemos diversas opções de pagamento incluindo parcelamento facilitado. 
+                    Entre em contato para receber uma proposta personalizada.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           <Separator className="my-12" />
@@ -178,27 +264,39 @@ const GroupDetails = () => {
           <div className="mb-12">
             <h2 className="text-2xl font-bold mb-6">Informações Importantes</h2>
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="flex items-start gap-3">
-                <Clock className="h-6 w-6 text-primary flex-shrink-0" />
-                <div>
-                  <h3 className="font-semibold mb-1">Duração</h3>
-                  <p className="text-sm text-muted-foreground">10 dias / 9 noites</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Users className="h-6 w-6 text-primary flex-shrink-0" />
-                <div>
-                  <h3 className="font-semibold mb-1">Grupo</h3>
-                  <p className="text-sm text-muted-foreground">Máximo 45 pessoas</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="h-6 w-6 text-primary flex-shrink-0" />
-                <div>
-                  <h3 className="font-semibold mb-1">Destinos</h3>
-                  <p className="text-sm text-muted-foreground">Jerusalém, Tel Aviv, Galileia e mais</p>
-                </div>
-              </div>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex flex-col items-center text-center gap-3">
+                    <Clock className="h-8 w-8 text-primary" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Duração</h3>
+                      <p className="text-sm text-muted-foreground">10 dias / 9 noites</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex flex-col items-center text-center gap-3">
+                    <Users className="h-8 w-8 text-primary" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Grupo</h3>
+                      <p className="text-sm text-muted-foreground">Máximo 45 pessoas</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex flex-col items-center text-center gap-3">
+                    <MapPin className="h-8 w-8 text-primary" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Destinos</h3>
+                      <p className="text-sm text-muted-foreground">20+ locais sagrados</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
 
