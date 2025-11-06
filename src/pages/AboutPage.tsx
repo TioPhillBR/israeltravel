@@ -12,8 +12,8 @@ const AboutPage = () => {
   const { data: page, isLoading } = useQuery({
     queryKey: ["page", "quem-somos"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("pages" as any)
+      const { data, error } = await (supabase as any)
+        .from("pages")
         .select("*")
         .eq("slug", "quem-somos")
         .single();

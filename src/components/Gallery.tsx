@@ -22,8 +22,8 @@ export const Gallery = () => {
   const { data: images, isLoading } = useQuery({
     queryKey: ["gallery-images"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("gallery_images" as any)
+      const { data, error } = await (supabase as any)
+        .from("gallery_images")
         .select("*")
         .order("order_index", { ascending: true })
         .order("created_at", { ascending: false });

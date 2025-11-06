@@ -16,7 +16,7 @@ const GroupDetails = () => {
   const { data: group, isLoading } = useQuery({
     queryKey: ["travel-group", id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("travel_groups")
         .select("*")
         .eq("id", id)

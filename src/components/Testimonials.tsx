@@ -22,8 +22,8 @@ export const Testimonials = () => {
   const { data: testimonials, isLoading } = useQuery({
     queryKey: ["testimonials"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("testimonials" as any)
+      const { data, error } = await (supabase as any)
+        .from("testimonials")
         .select("*")
         .order("created_at", { ascending: false });
       

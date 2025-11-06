@@ -21,8 +21,8 @@ const AdminLeads = () => {
   const { data: leads, isLoading } = useQuery({
     queryKey: ["admin-leads"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("contact_leads" as any)
+      const { data, error } = await (supabase as any)
+        .from("contact_leads")
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;

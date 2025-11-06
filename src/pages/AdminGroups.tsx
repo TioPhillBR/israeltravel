@@ -37,8 +37,8 @@ const AdminGroups = () => {
   const { data: groups, isLoading } = useQuery({
     queryKey: ["admin-groups"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("travel_groups" as any)
+      const { data, error } = await (supabase as any)
+        .from("travel_groups")
         .select("*")
         .order("year", { ascending: false });
       if (error) throw error;
@@ -48,7 +48,7 @@ const AdminGroups = () => {
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const { error } = await supabase.from("travel_groups" as any).insert([{
+      const { error } = await (supabase as any).from("travel_groups").insert([{
         ...data,
         price: data.price ? parseFloat(data.price) : null,
       }]);
@@ -65,8 +65,8 @@ const AdminGroups = () => {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: typeof formData }) => {
-      const { error } = await supabase
-        .from("travel_groups" as any)
+      const { error } = await (supabase as any)
+        .from("travel_groups")
         .update({
           ...data,
           price: data.price ? parseFloat(data.price) : null,
@@ -85,7 +85,7 @@ const AdminGroups = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("travel_groups" as any).delete().eq("id", id);
+      const { error } = await (supabase as any).from("travel_groups").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

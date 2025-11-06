@@ -24,14 +24,14 @@ const AdminUsers = () => {
   const { data: users, isLoading } = useQuery({
     queryKey: ["admin-users"],
     queryFn: async () => {
-      const { data: profiles, error: profilesError } = await supabase
+      const { data: profiles, error: profilesError } = await (supabase as any)
         .from("profiles")
         .select("*")
         .order("created_at", { ascending: false });
       
       if (profilesError) throw profilesError;
 
-      const { data: roles, error: rolesError } = await supabase
+      const { data: roles, error: rolesError } = await (supabase as any)
         .from("user_roles")
         .select("*");
       
@@ -46,14 +46,14 @@ const AdminUsers = () => {
 
   const updateRoleMutation = useMutation({
     mutationFn: async ({ userId, newRole }: { userId: string; newRole: "admin" | "user" }) => {
-      const { error: deleteError } = await supabase
+      const { error: deleteError } = await (supabase as any)
         .from("user_roles")
         .delete()
         .eq("user_id", userId);
       
       if (deleteError) throw deleteError;
 
-      const { error: insertError } = await supabase
+      const { error: insertError } = await (supabase as any)
         .from("user_roles")
         .insert([{ user_id: userId, role: newRole as any }]);
       

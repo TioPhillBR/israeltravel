@@ -36,7 +36,7 @@ const Auth = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
         // Verificar a role do usuário antes de redirecionar
-        const { data: roleData } = await supabase
+        const { data: roleData } = await (supabase as any)
           .from("user_roles")
           .select("role")
           .eq("user_id", session.user.id)
@@ -71,7 +71,7 @@ const Auth = () => {
         
         // Verificar a role do usuário para redirecionar
         if (data.user) {
-          const { data: roleData } = await supabase
+          const { data: roleData } = await (supabase as any)
             .from("user_roles")
             .select("role")
             .eq("user_id", data.user.id)

@@ -31,8 +31,8 @@ export const ContactForm = () => {
       const validatedData = contactSchema.parse(formData);
       setIsSubmitting(true);
 
-      const { error } = await supabase
-        .from("contact_leads" as any)
+      const { error } = await (supabase as any)
+        .from("contact_leads")
         .insert([{
           name: validatedData.name,
           email: validatedData.email,
