@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Plus, Pencil, Trash2, X } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -42,6 +42,7 @@ const AdminGroups = () => {
   const [newGalleryImage, setNewGalleryImage] = useState("");
   const [newSchedule, setNewSchedule] = useState({ day: 1, title: "", description: "" });
   const [newTestimonial, setNewTestimonial] = useState({ name: "", text: "", image: "" });
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -163,6 +164,51 @@ const AdminGroups = () => {
       updateMutation.mutate({ id: editingId, data: formData });
     } else {
       createMutation.mutate(formData);
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast.error("Por favor, selecione apenas arquivos de imagem");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("A imagem deve ter no máximo 5MB");
+      return;
+    }
+
+    setIsUploadingImage(true);
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `group-gallery/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('travel-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('travel-images')
+        .getPublicUrl(filePath);
+
+      setFormData({ ...formData, gallery_images: [...formData.gallery_images, publicUrl] });
+      toast.success("Imagem enviada com sucesso!");
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast.error("Erro ao enviar imagem");
+    } finally {
+      setIsUploadingImage(false);
+      // Reset input
+      e.target.value = '';
     }
   };
 
@@ -449,28 +495,67 @@ const AdminGroups = () => {
                     <TabsContent value="gallery" className="space-y-4 mt-4">
                       <div>
                         <Label>Imagens da Galeria</Label>
-                        <div className="flex gap-2 mb-2">
+                        
+                        {/* Upload de Arquivo */}
+                        <div className="mb-4">
+                          <Label htmlFor="image-upload" className="cursor-pointer">
+                            <div className="border-2 border-dashed rounded-lg p-6 text-center hover:border-primary transition-colors">
+                              {isUploadingImage ? (
+                                <div className="flex items-center justify-center gap-2">
+                                  <Loader2 className="h-6 w-6 animate-spin" />
+                                  <span>Enviando imagem...</span>
+                                </div>
+                              ) : (
+                                <div className="flex flex-col items-center gap-2">
+                                  <Upload className="h-8 w-8 text-muted-foreground" />
+                                  <span className="text-sm text-muted-foreground">
+                                    Clique para fazer upload de uma imagem
+                                  </span>
+                                  <span className="text-xs text-muted-foreground">
+                                    PNG, JPG ou WEBP (máx. 5MB)
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          </Label>
                           <Input
-                            placeholder="URL da imagem"
-                            value={newGalleryImage}
-                            onChange={(e) => setNewGalleryImage(e.target.value)}
-                            onKeyPress={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                if (newGalleryImage.trim()) {
-                                  setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
-                                  setNewGalleryImage("");
-                                }
-                              }
-                            }}
+                            id="image-upload"
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={handleImageUpload}
+                            disabled={isUploadingImage}
                           />
-                          <Button type="button" onClick={() => {
-                            if (newGalleryImage.trim()) {
-                              setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
-                              setNewGalleryImage("");
-                            }
-                          }}>Adicionar</Button>
                         </div>
+
+                        {/* Ou adicionar por URL */}
+                        <div className="mb-4">
+                          <Label className="text-sm text-muted-foreground mb-2 block">Ou adicionar por URL</Label>
+                          <div className="flex gap-2">
+                            <Input
+                              placeholder="URL da imagem"
+                              value={newGalleryImage}
+                              onChange={(e) => setNewGalleryImage(e.target.value)}
+                              onKeyPress={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  if (newGalleryImage.trim()) {
+                                    setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
+                                    setNewGalleryImage("");
+                                  }
+                                }
+                              }}
+                            />
+                            <Button type="button" onClick={() => {
+                              if (newGalleryImage.trim()) {
+                                setFormData({ ...formData, gallery_images: [...formData.gallery_images, newGalleryImage.trim()] });
+                                setNewGalleryImage("");
+                              }
+                            }}>Adicionar</Button>
+                          </div>
+                        </div>
+
+                        {/* Grid de imagens */}
                         <div className="grid grid-cols-3 gap-4">
                           {formData.gallery_images.map((img, idx) => (
                             <div key={idx} className="relative group">
