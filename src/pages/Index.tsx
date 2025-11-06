@@ -7,13 +7,14 @@ import { AboutUs } from "@/components/AboutUs";
 import { FAQ } from "@/components/FAQ";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
+import { MobileNav } from "@/components/MobileNav";
 
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
         <Navbar />
-        <main>
+        <main className="pb-20 md:pb-0">
           <Hero />
           <TravelGroups />
           <Gallery />
@@ -23,6 +24,7 @@ const Index = () => {
           <ContactForm />
         </main>
         <Footer />
+        <MobileNav />
       </div>
   );
 };
