@@ -544,11 +544,17 @@ const AdminGroups = () => {
                               onChange={(e) => setNewGalleryImage({ ...newGalleryImage, caption: e.target.value })}
                             />
                             <Button type="button" onClick={() => {
-                              if (newGalleryImage.url.trim() && newGalleryImage.caption.trim()) {
-                                setFormData({ ...formData, gallery_images: [...formData.gallery_images, { url: newGalleryImage.url.trim(), caption: newGalleryImage.caption.trim() }] });
+                              if (newGalleryImage.url.trim()) {
+                                setFormData({ 
+                                  ...formData, 
+                                  gallery_images: [...formData.gallery_images, { 
+                                    url: newGalleryImage.url.trim(), 
+                                    caption: newGalleryImage.caption.trim() 
+                                  }] 
+                                });
                                 setNewGalleryImage({ url: "", caption: "" });
                               }
-                            }}>Adicionar</Button>
+                            }} className="w-full">Adicionar Imagem</Button>
                           </div>
                         </div>
 
