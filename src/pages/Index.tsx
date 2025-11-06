@@ -4,6 +4,7 @@ import { TravelGroups } from "@/components/TravelGroups";
 import { Gallery } from "@/components/Gallery";
 import { Testimonials } from "@/components/Testimonials";
 import { AboutUs } from "@/components/AboutUs";
+import { FAQ } from "@/components/FAQ";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 
@@ -18,6 +19,7 @@ const Index = () => {
           <Gallery />
           <Testimonials />
           <AboutUs />
+          <FAQ />
           <ContactForm />
         </main>
         <Footer />

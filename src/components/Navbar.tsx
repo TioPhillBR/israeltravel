@@ -81,6 +81,14 @@ export const Navbar = () => {
                 >
                   Quem Somos
                 </button>
+                <button
+                  onClick={() => scrollToSection("faq")}
+                  className={`transition-colors ${
+                    shouldShowSolidBg ? "text-foreground" : "text-white"
+                  } hover:text-primary`}
+                >
+                  FAQ
+                </button>
               </>
             ) : (
               <>
@@ -202,6 +210,12 @@ export const Navbar = () => {
                     className="text-left px-4 py-2 hover:bg-secondary transition-colors"
                   >
                     Quem Somos
+                  </button>
+                  <button
+                    onClick={() => scrollToSection("faq")}
+                    className="text-left px-4 py-2 hover:bg-secondary transition-colors"
+                  >
+                    FAQ
                   </button>
                 </>
               ) : (
