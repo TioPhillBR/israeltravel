@@ -10,7 +10,7 @@ export const AboutUs = () => {
     queryKey: ["page", "quem-somos"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("pages")
+        .from("pages" as any)
         .select("*")
         .eq("slug", "quem-somos")
         .maybeSingle();

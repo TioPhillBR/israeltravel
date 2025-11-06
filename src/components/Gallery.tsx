@@ -23,7 +23,7 @@ export const Gallery = () => {
     queryKey: ["gallery-images"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("gallery_images")
+        .from("gallery_images" as any)
         .select("*")
         .order("order_index", { ascending: true })
         .order("created_at", { ascending: false });

@@ -34,7 +34,7 @@ const AdminPages = () => {
     queryKey: ["admin-pages"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("pages")
+        .from("pages" as any)
         .select("*")
         .order("updated_at", { ascending: false });
       if (error) throw error;
@@ -44,7 +44,7 @@ const AdminPages = () => {
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const { error } = await supabase.from("pages").insert([data]);
+      const { error } = await supabase.from("pages" as any).insert([data]);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -58,7 +58,7 @@ const AdminPages = () => {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: typeof formData }) => {
-      const { error } = await supabase.from("pages").update(data).eq("id", id);
+      const { error } = await supabase.from("pages" as any).update(data).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -72,7 +72,7 @@ const AdminPages = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("pages").delete().eq("id", id);
+      const { error } = await supabase.from("pages" as any).delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

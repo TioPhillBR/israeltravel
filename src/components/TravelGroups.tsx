@@ -25,7 +25,7 @@ export const TravelGroups = () => {
   const { data: groups, isLoading } = useQuery({
     queryKey: ["travel-groups"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("travel_groups")
         .select("*")
         .order("year", { ascending: true })

@@ -32,7 +32,7 @@ export const ContactForm = () => {
       setIsSubmitting(true);
 
       const { error } = await supabase
-        .from("contact_leads")
+        .from("contact_leads" as any)
         .insert([{
           name: validatedData.name,
           email: validatedData.email,

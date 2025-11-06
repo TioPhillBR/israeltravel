@@ -30,7 +30,7 @@ const AdminGallery = () => {
     queryKey: ["admin-gallery"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("gallery_images")
+        .from("gallery_images" as any)
         .select("*")
         .order("order_index", { ascending: true });
       if (error) throw error;
@@ -40,7 +40,7 @@ const AdminGallery = () => {
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const { error } = await supabase.from("gallery_images").insert([data]);
+      const { error } = await supabase.from("gallery_images" as any).insert([data]);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -54,7 +54,7 @@ const AdminGallery = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("gallery_images").delete().eq("id", id);
+      const { error } = await supabase.from("gallery_images" as any).delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -22,7 +22,7 @@ const AdminLeads = () => {
     queryKey: ["admin-leads"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("contact_leads")
+        .from("contact_leads" as any)
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;

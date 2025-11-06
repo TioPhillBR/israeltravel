@@ -32,7 +32,7 @@ const AdminTestimonials = () => {
     queryKey: ["admin-testimonials"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("testimonials")
+        .from("testimonials" as any)
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -42,7 +42,7 @@ const AdminTestimonials = () => {
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const { error } = await supabase.from("testimonials").insert([data]);
+      const { error } = await supabase.from("testimonials" as any).insert([data]);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -56,7 +56,7 @@ const AdminTestimonials = () => {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: typeof formData }) => {
-      const { error } = await supabase.from("testimonials").update(data).eq("id", id);
+      const { error } = await supabase.from("testimonials" as any).update(data).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -70,7 +70,7 @@ const AdminTestimonials = () => {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("testimonials").delete().eq("id", id);
+      const { error } = await supabase.from("testimonials" as any).delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -51,7 +51,7 @@ export const useAuth = () => {
   const fetchUserRole = async (userId: string) => {
     try {
       const { data, error } = await supabase
-        .from("user_roles")
+        .from("user_roles" as any)
         .select("role")
         .eq("user_id", userId)
         .maybeSingle();
