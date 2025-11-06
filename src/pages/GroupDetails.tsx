@@ -5,7 +5,9 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Calendar, DollarSign } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check } from "lucide-react";
 
 const GroupDetails = () => {
   const { id } = useParams();
@@ -117,6 +119,89 @@ const GroupDetails = () => {
             </div>
           )}
 
+          <Separator className="my-12" />
+
+          {/* O que está incluído */}
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold mb-6">O que está incluído</h2>
+            <div className="grid md:grid-cols-2 gap-4">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-3">
+                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Hospedagem</h3>
+                      <p className="text-sm text-muted-foreground">Hotéis confortáveis e bem localizados</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-3">
+                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Transporte</h3>
+                      <p className="text-sm text-muted-foreground">Ônibus climatizado durante toda a viagem</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-3">
+                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Guia Especializado</h3>
+                      <p className="text-sm text-muted-foreground">Acompanhamento com guia brasileiro experiente</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-3">
+                    <Check className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold mb-1">Seguro Viagem</h3>
+                      <p className="text-sm text-muted-foreground">Cobertura completa durante toda a viagem</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          <Separator className="my-12" />
+
+          {/* Informações Importantes */}
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold mb-6">Informações Importantes</h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="flex items-start gap-3">
+                <Clock className="h-6 w-6 text-primary flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold mb-1">Duração</h3>
+                  <p className="text-sm text-muted-foreground">10 dias / 9 noites</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Users className="h-6 w-6 text-primary flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold mb-1">Grupo</h3>
+                  <p className="text-sm text-muted-foreground">Máximo 45 pessoas</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="h-6 w-6 text-primary flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold mb-1">Destinos</h3>
+                  <p className="text-sm text-muted-foreground">Jerusalém, Tel Aviv, Galileia e mais</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="flex gap-4 mt-12">
             <Button
               size="lg"
@@ -130,7 +215,18 @@ const GroupDetails = () => {
                 }
               }}
             >
-              Entrar em Contato
+              Quero Participar
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => {
+                const whatsappNumber = "5511990063468";
+                const message = encodeURIComponent(`Olá! Gostaria de mais informações sobre ${group.title}`);
+                window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+              }}
+            >
+              Falar no WhatsApp
             </Button>
           </div>
         </div>
