@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Save } from "lucide-react";
+import { ArrowLeft, Plus, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
@@ -19,6 +19,7 @@ const AdminGallery = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const [localImages, setLocalImages] = useState<Array<{ id: string; url: string; alt_text: string | null; order_index: number | null }>>([]);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [formData, setFormData] = useState({
     url: "",
     alt_text: "",
@@ -129,6 +130,45 @@ const AdminGallery = () => {
     updateOrderMutation.mutate(localImages);
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione apenas arquivos de imagem');
+      return;
+    }
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `gallery/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('travel-images')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('travel-images')
+        .getPublicUrl(filePath);
+
+      setFormData({ ...formData, url: publicUrl });
+      toast.success('Imagem carregada com sucesso!');
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao fazer upload da imagem');
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = '';
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <nav className="bg-card border-b">
@@ -164,33 +204,57 @@ const AdminGallery = () => {
                     <DialogTitle>Nova Imagem</DialogTitle>
                   </DialogHeader>
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Upload de arquivo */}
+                    <div>
+                      <Label 
+                        htmlFor="image-upload" 
+                        className="cursor-pointer flex items-center justify-center gap-2 p-4 border-2 border-dashed rounded-lg hover:bg-accent transition-colors"
+                      >
+                        <Upload className={`h-5 w-5 ${isUploadingImage ? 'animate-spin' : ''}`} />
+                        {isUploadingImage ? 'Fazendo upload...' : 'Fazer upload de imagem'}
+                      </Label>
+                      <Input
+                        id="image-upload"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleImageUpload}
+                        disabled={isUploadingImage}
+                      />
+                    </div>
+
+                    {/* Ou adicionar por URL */}
+                    <div className="relative">
+                      <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t" />
+                      </div>
+                      <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-background px-2 text-muted-foreground">Ou adicionar por URL</span>
+                      </div>
+                    </div>
+
                     <div>
                       <Label htmlFor="url">URL da Imagem</Label>
                       <Input
                         id="url"
+                        placeholder="https://exemplo.com/imagem.jpg"
                         value={formData.url}
                         onChange={(e) => setFormData({ ...formData, url: e.target.value })}
                         required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="alt_text">Texto Alternativo</Label>
+                      <Label htmlFor="alt_text">Legenda da Imagem</Label>
                       <Input
                         id="alt_text"
+                        placeholder="Descrição da imagem"
                         value={formData.alt_text}
                         onChange={(e) => setFormData({ ...formData, alt_text: e.target.value })}
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="order_index">Ordem</Label>
-                      <Input
-                        id="order_index"
-                        type="number"
-                        value={formData.order_index}
-                        onChange={(e) => setFormData({ ...formData, order_index: parseInt(e.target.value) })}
-                      />
-                    </div>
-                    <Button type="submit" className="w-full">Adicionar</Button>
+                    <Button type="submit" className="w-full" disabled={!formData.url}>
+                      Adicionar Imagem
+                    </Button>
                   </form>
                 </DialogContent>
               </Dialog>
