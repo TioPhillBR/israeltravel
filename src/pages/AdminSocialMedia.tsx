@@ -10,6 +10,28 @@ import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { z } from "zod";
+import { Label } from "@/components/ui/label";
+
+const socialMediaSchema = z.object({
+  platform: z.string()
+    .trim()
+    .min(1, { message: "Plataforma é obrigatória" })
+    .max(50, { message: "Plataforma deve ter no máximo 50 caracteres" }),
+  url: z.string()
+    .trim()
+    .url({ message: "URL inválida. Deve começar com http:// ou https://" })
+    .max(500, { message: "URL deve ter no máximo 500 caracteres" }),
+  icon_name: z.string()
+    .trim()
+    .min(1, { message: "Nome do ícone é obrigatório" })
+    .max(50, { message: "Nome do ícone deve ter no máximo 50 caracteres" }),
+  order_index: z.number()
+    .int({ message: "Ordem deve ser um número inteiro" })
+    .min(0, { message: "Ordem deve ser maior ou igual a 0" }),
+});
+
+type SocialMediaFormData = z.infer<typeof socialMediaSchema>;
 
 const AdminSocialMedia = () => {
   const navigate = useNavigate();
@@ -17,12 +39,13 @@ const AdminSocialMedia = () => {
   const { user, isAdmin, isLoading } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<SocialMediaFormData>({
     platform: "",
     url: "",
     icon_name: "",
     order_index: 0,
   });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!isLoading && (!user || !isAdmin)) {
@@ -43,8 +66,14 @@ const AdminSocialMedia = () => {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: typeof formData) => {
-      const { error } = await supabase.from("social_media").insert([data]);
+    mutationFn: async (data: SocialMediaFormData) => {
+      const insertData = {
+        platform: data.platform,
+        url: data.url,
+        icon_name: data.icon_name,
+        order_index: data.order_index,
+      };
+      const { error } = await supabase.from("social_media").insert([insertData]);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -56,8 +85,14 @@ const AdminSocialMedia = () => {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: typeof formData }) => {
-      const { error } = await supabase.from("social_media").update(data).eq("id", id);
+    mutationFn: async ({ id, data }: { id: string; data: SocialMediaFormData }) => {
+      const updateData = {
+        platform: data.platform,
+        url: data.url,
+        icon_name: data.icon_name,
+        order_index: data.order_index,
+      };
+      const { error } = await supabase.from("social_media").update(updateData).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -84,6 +119,7 @@ const AdminSocialMedia = () => {
     setFormData({ platform: "", url: "", icon_name: "", order_index: 0 });
     setEditingId(null);
     setDialogOpen(false);
+    setErrors({});
   };
 
   const handleEdit = (social: any) => {
@@ -99,10 +135,28 @@ const AdminSocialMedia = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingId) {
-      updateMutation.mutate({ id: editingId, data: formData });
-    } else {
-      createMutation.mutate(formData);
+    setErrors({});
+
+    try {
+      // Validar os dados antes de enviar
+      const validatedData = socialMediaSchema.parse(formData);
+      
+      if (editingId) {
+        updateMutation.mutate({ id: editingId, data: validatedData });
+      } else {
+        createMutation.mutate(validatedData);
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const newErrors: Record<string, string> = {};
+        error.errors.forEach((err) => {
+          if (err.path[0]) {
+            newErrors[err.path[0].toString()] = err.message;
+          }
+        });
+        setErrors(newErrors);
+        toast.error("Por favor, corrija os erros no formulário");
+      }
     }
   };
 
@@ -177,47 +231,89 @@ const AdminSocialMedia = () => {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-medium">Ordem</label>
+              <Label htmlFor="platform">Plataforma *</Label>
               <Input
-                type="number"
-                value={formData.order_index}
-                onChange={(e) => setFormData({ ...formData, order_index: parseInt(e.target.value) || 0 })}
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Plataforma</label>
-              <Input
+                id="platform"
+                placeholder="Ex: Facebook, Instagram, YouTube"
                 value={formData.platform}
-                onChange={(e) => setFormData({ ...formData, platform: e.target.value })}
-                placeholder="Facebook, Instagram, etc."
-                required
+                onChange={(e) => {
+                  setFormData({ ...formData, platform: e.target.value });
+                  if (errors.platform) setErrors({ ...errors, platform: "" });
+                }}
+                className={errors.platform ? "border-destructive" : ""}
               />
+              {errors.platform && (
+                <p className="text-sm text-destructive mt-1">{errors.platform}</p>
+              )}
             </div>
+
             <div>
-              <label className="text-sm font-medium">URL</label>
+              <Label htmlFor="url">URL *</Label>
               <Input
-                type="url"
+                id="url"
+                placeholder="https://www.facebook.com/sua-pagina"
                 value={formData.url}
-                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                placeholder="https://..."
-                required
+                onChange={(e) => {
+                  setFormData({ ...formData, url: e.target.value });
+                  if (errors.url) setErrors({ ...errors, url: "" });
+                }}
+                className={errors.url ? "border-destructive" : ""}
               />
+              {errors.url && (
+                <p className="text-sm text-destructive mt-1">{errors.url}</p>
+              )}
+              <p className="text-xs text-muted-foreground mt-1">
+                Digite a URL completa incluindo http:// ou https://
+              </p>
             </div>
+
             <div>
-              <label className="text-sm font-medium">Nome do Ícone (Lucide)</label>
+              <Label htmlFor="icon_name">Nome do Ícone *</Label>
               <Input
+                id="icon_name"
+                placeholder="Ex: Facebook, Instagram, Youtube, Linkedin, Twitter"
                 value={formData.icon_name}
-                onChange={(e) => setFormData({ ...formData, icon_name: e.target.value })}
-                placeholder="Facebook, Instagram, Twitter, etc."
-                required
+                onChange={(e) => {
+                  setFormData({ ...formData, icon_name: e.target.value });
+                  if (errors.icon_name) setErrors({ ...errors, icon_name: "" });
+                }}
+                className={errors.icon_name ? "border-destructive" : ""}
               />
+              {errors.icon_name && (
+                <p className="text-sm text-destructive mt-1">{errors.icon_name}</p>
+              )}
+              <p className="text-xs text-muted-foreground mt-1">
+                Use nomes de ícones Lucide (primeira letra maiúscula)
+              </p>
             </div>
+
+            <div>
+              <Label htmlFor="order_index">Ordem *</Label>
+              <Input
+                id="order_index"
+                type="number"
+                placeholder="0"
+                value={formData.order_index}
+                onChange={(e) => {
+                  setFormData({ ...formData, order_index: parseInt(e.target.value) || 0 });
+                  if (errors.order_index) setErrors({ ...errors, order_index: "" });
+                }}
+                className={errors.order_index ? "border-destructive" : ""}
+              />
+              {errors.order_index && (
+                <p className="text-sm text-destructive mt-1">{errors.order_index}</p>
+              )}
+              <p className="text-xs text-muted-foreground mt-1">
+                Ordem de exibição (0 = primeiro)
+              </p>
+            </div>
+
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={resetForm}>
                 Cancelar
               </Button>
               <Button type="submit">
-                {editingId ? "Atualizar" : "Criar"}
+                {editingId ? "Atualizar" : "Adicionar"}
               </Button>
             </div>
           </form>
