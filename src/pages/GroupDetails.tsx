@@ -247,7 +247,10 @@ const GroupDetails = () => {
                         </div>
                         <div className="flex-1">
                           <h3 className="font-bold text-lg mb-2">{day.title}</h3>
-                          <p className="text-muted-foreground whitespace-pre-line">{day.description}</p>
+                          <div 
+                            className="text-muted-foreground prose prose-sm max-w-none"
+                            dangerouslySetInnerHTML={{ __html: day.description }}
+                          />
                         </div>
                       </div>
                     </CardContent>

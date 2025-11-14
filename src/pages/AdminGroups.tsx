@@ -550,12 +550,25 @@ const AdminGroups = () => {
                             value={newSchedule.title}
                             onChange={(e) => setNewSchedule({ ...newSchedule, title: e.target.value })}
                           />
-                          <Textarea
-                            placeholder="Descrição das atividades"
-                            value={newSchedule.description}
-                            onChange={(e) => setNewSchedule({ ...newSchedule, description: e.target.value })}
-                            rows={3}
-                          />
+                          <div>
+                            <Label>Descrição das atividades</Label>
+                            <ReactQuill
+                              theme="snow"
+                              value={newSchedule.description}
+                              onChange={(value) => setNewSchedule({ ...newSchedule, description: value })}
+                              modules={{
+                                toolbar: [
+                                  [{ header: [1, 2, 3, false] }],
+                                  ['bold', 'italic', 'underline', 'strike'],
+                                  [{ list: 'ordered' }, { list: 'bullet' }],
+                                  ['link'],
+                                  [{ color: [] }, { background: [] }],
+                                  [{ align: [] }],
+                                  ['clean']
+                                ]
+                              }}
+                            />
+                          </div>
                           <Button type="button" onClick={() => {
                             if (newSchedule.title.trim()) {
                               setFormData({ 
@@ -572,7 +585,10 @@ const AdminGroups = () => {
                               <div className="flex justify-between items-start">
                                 <div className="flex-1">
                                   <div className="font-semibold">Dia {schedule.day}: {schedule.title}</div>
-                                  <p className="text-sm text-muted-foreground mt-1">{schedule.description}</p>
+                                  <div 
+                                    className="text-sm text-muted-foreground mt-1 prose prose-sm max-w-none"
+                                    dangerouslySetInnerHTML={{ __html: schedule.description }}
+                                  />
                                 </div>
                                 <X className="h-4 w-4 cursor-pointer" onClick={() => {
                                   setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
