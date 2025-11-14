@@ -774,15 +774,13 @@ const AdminGroups = () => {
                             onChange={(e) => setNewTestimonial({ ...newTestimonial, participant_name: e.target.value })}
                           />
                           <Input
-                            placeholder="Nome da caravana"
-                            value={newTestimonial.caravan_name}
-                            onChange={(e) => setNewTestimonial({ ...newTestimonial, caravan_name: e.target.value })}
-                          />
-                          <Input
                             placeholder="Local de residência"
                             value={newTestimonial.location}
                             onChange={(e) => setNewTestimonial({ ...newTestimonial, location: e.target.value })}
                           />
+                          <div className="text-sm text-muted-foreground">
+                            Caravana: <span className="font-semibold">{formData.title || "Defina o título do grupo primeiro"}</span>
+                          </div>
                           <Input
                             placeholder="URL do vídeo YouTube"
                             value={newTestimonial.youtube_url}
@@ -795,21 +793,29 @@ const AdminGroups = () => {
                             />
                             <Label>Mostrar na home</Label>
                           </div>
-                          <Button type="button" onClick={() => {
-                            if (newTestimonial.participant_name.trim() && newTestimonial.youtube_url.trim()) {
-                              setFormData({ 
-                                ...formData, 
-                                testimonials: [...formData.testimonials, { 
-                                  participant_name: newTestimonial.participant_name, 
-                                  caravan_name: newTestimonial.caravan_name,
-                                  location: newTestimonial.location,
-                                  youtube_url: newTestimonial.youtube_url,
-                                  show_on_home: newTestimonial.show_on_home
-                                }]
-                              });
-                              setNewTestimonial({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
-                            }
-                          }}>Adicionar Depoimento</Button>
+                          <Button 
+                            type="button" 
+                            onClick={() => {
+                              if (newTestimonial.participant_name.trim() && newTestimonial.youtube_url.trim() && formData.title.trim()) {
+                                setFormData({ 
+                                  ...formData, 
+                                  testimonials: [...formData.testimonials, { 
+                                    participant_name: newTestimonial.participant_name.trim(), 
+                                    caravan_name: formData.title,
+                                    location: newTestimonial.location.trim(),
+                                    youtube_url: newTestimonial.youtube_url.trim(),
+                                    show_on_home: newTestimonial.show_on_home
+                                  }]
+                                });
+                                setNewTestimonial({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
+                              } else if (!formData.title.trim()) {
+                                toast.error("Por favor, defina o título do grupo primeiro");
+                              }
+                            }}
+                            disabled={!formData.title.trim()}
+                          >
+                            Adicionar Depoimento
+                          </Button>
                         </div>
                         <div className="space-y-3">
                           {formData.testimonials.map((testimonial, idx) => (
