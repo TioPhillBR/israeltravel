@@ -1,5 +1,5 @@
 import logo from "@/assets/logo.avif";
-import { Mail, Phone, MapPin, Facebook, Instagram, Youtube, Linkedin, Twitter } from "lucide-react";
+import { Mail, Phone, MapPin, Facebook, Instagram, Youtube, Linkedin, Twitter, MessageCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import * as Icons from "lucide-react";
@@ -58,6 +58,19 @@ export const Footer = () => {
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4 flex-shrink-0" />
                   <span>{companyInfo.phone}</span>
+                </div>
+              )}
+              {companyInfo?.whatsapp && (
+                <div className="flex items-center gap-2">
+                  <MessageCircle className="h-4 w-4 flex-shrink-0" />
+                  <a 
+                    href={`https://wa.me/${companyInfo.whatsapp.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-primary transition-colors"
+                  >
+                    {companyInfo.whatsapp}
+                  </a>
                 </div>
               )}
               {companyInfo?.email && (
