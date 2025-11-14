@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Mail, Phone } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MessageCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -73,10 +73,27 @@ const AdminLeads = () => {
                       </TableCell>
                       <TableCell>
                         {lead.whatsapp && (
-                          <a href={`https://wa.me/${lead.whatsapp}`} className="flex items-center gap-2 hover:underline" target="_blank" rel="noopener noreferrer">
-                            <Phone className="h-4 w-4" />
-                            {lead.whatsapp}
-                          </a>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm">{lead.whatsapp}</span>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              asChild
+                            >
+                              <a href={`https://wa.me/${lead.whatsapp}`} target="_blank" rel="noopener noreferrer">
+                                <MessageCircle className="h-4 w-4" />
+                              </a>
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              asChild
+                            >
+                              <a href={`tel:${lead.whatsapp}`}>
+                                <Phone className="h-4 w-4" />
+                              </a>
+                            </Button>
+                          </div>
                         )}
                       </TableCell>
                       <TableCell className="max-w-md">
