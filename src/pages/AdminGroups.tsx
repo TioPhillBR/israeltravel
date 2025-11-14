@@ -43,6 +43,7 @@ const AdminGroups = () => {
   const [newNotIncluded, setNewNotIncluded] = useState("");
   const [newGalleryImage, setNewGalleryImage] = useState({ url: "", caption: "" });
   const [newSchedule, setNewSchedule] = useState({ day: 1, title: "", description: "" });
+  const [editingScheduleIndex, setEditingScheduleIndex] = useState<number | null>(null);
   const [newTestimonial, setNewTestimonial] = useState({ name: "", text: "", image: "" });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
@@ -537,7 +538,7 @@ const AdminGroups = () => {
 
                     <TabsContent value="schedule" className="space-y-4 mt-4">
                       <div>
-                        <Label>Adicionar Dia ao Cronograma</Label>
+                        <Label>{editingScheduleIndex !== null ? "Editar Dia do Cronograma" : "Adicionar Dia ao Cronograma"}</Label>
                         <div className="space-y-2 mb-4 p-4 border rounded-lg">
                           <Input
                             type="number"
@@ -569,15 +570,43 @@ const AdminGroups = () => {
                               }}
                             />
                           </div>
-                          <Button type="button" onClick={() => {
-                            if (newSchedule.title.trim()) {
-                              setFormData({ 
-                                ...formData, 
-                                daily_schedule: [...formData.daily_schedule, newSchedule].sort((a, b) => a.day - b.day)
-                              });
-                              setNewSchedule({ day: formData.daily_schedule.length + 2, title: "", description: "" });
-                            }
-                          }}>Adicionar Dia</Button>
+                          <div className="flex gap-2">
+                            <Button type="button" onClick={() => {
+                              if (newSchedule.title.trim()) {
+                                if (editingScheduleIndex !== null) {
+                                  // Editar dia existente
+                                  const updatedSchedule = [...formData.daily_schedule];
+                                  updatedSchedule[editingScheduleIndex] = newSchedule;
+                                  setFormData({ 
+                                    ...formData, 
+                                    daily_schedule: updatedSchedule.sort((a, b) => a.day - b.day)
+                                  });
+                                  setEditingScheduleIndex(null);
+                                } else {
+                                  // Adicionar novo dia
+                                  setFormData({ 
+                                    ...formData, 
+                                    daily_schedule: [...formData.daily_schedule, newSchedule].sort((a, b) => a.day - b.day)
+                                  });
+                                }
+                                setNewSchedule({ day: formData.daily_schedule.length + 2, title: "", description: "" });
+                              }
+                            }}>
+                              {editingScheduleIndex !== null ? "Salvar Alterações" : "Adicionar Dia"}
+                            </Button>
+                            {editingScheduleIndex !== null && (
+                              <Button 
+                                type="button" 
+                                variant="outline" 
+                                onClick={() => {
+                                  setEditingScheduleIndex(null);
+                                  setNewSchedule({ day: formData.daily_schedule.length + 1, title: "", description: "" });
+                                }}
+                              >
+                                Cancelar
+                              </Button>
+                            )}
+                          </div>
                         </div>
                         <div className="space-y-2">
                           {formData.daily_schedule.map((schedule, idx) => (
@@ -590,9 +619,21 @@ const AdminGroups = () => {
                                     dangerouslySetInnerHTML={{ __html: schedule.description }}
                                   />
                                 </div>
-                                <X className="h-4 w-4 cursor-pointer" onClick={() => {
-                                  setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
-                                }} />
+                                <div className="flex gap-2">
+                                  <Pencil 
+                                    className="h-4 w-4 cursor-pointer text-primary" 
+                                    onClick={() => {
+                                      setNewSchedule(schedule);
+                                      setEditingScheduleIndex(idx);
+                                    }} 
+                                  />
+                                  <X 
+                                    className="h-4 w-4 cursor-pointer text-destructive" 
+                                    onClick={() => {
+                                      setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
+                                    }} 
+                                  />
+                                </div>
                               </div>
                             </div>
                           ))}
