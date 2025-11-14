@@ -13,6 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
 
 const AdminGroups = () => {
   const navigate = useNavigate();
@@ -43,6 +45,7 @@ const AdminGroups = () => {
   const [newSchedule, setNewSchedule] = useState({ day: 1, title: "", description: "" });
   const [newTestimonial, setNewTestimonial] = useState({ name: "", text: "", image: "" });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -167,28 +170,26 @@ const AdminGroups = () => {
     }
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMainImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
     if (!file.type.startsWith('image/')) {
-      toast.error("Por favor, selecione apenas arquivos de imagem");
+      toast.error('Por favor, selecione apenas arquivos de imagem');
       return;
     }
 
-    // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("A imagem deve ter no máximo 5MB");
+      toast.error('A imagem deve ter no máximo 5MB');
       return;
     }
 
-    setIsUploadingImage(true);
+    setIsUploadingMainImage(true);
 
     try {
       const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-      const filePath = `group-gallery/${fileName}`;
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `group-main/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('travel-images')
@@ -200,15 +201,55 @@ const AdminGroups = () => {
         .from('travel-images')
         .getPublicUrl(filePath);
 
-      // Add with empty caption (user will fill it in)
-      setFormData({ ...formData, gallery_images: [...formData.gallery_images, { url: publicUrl, caption: "" }] });
-      toast.success("Imagem enviada! Adicione uma legenda.");
+      setFormData({ ...formData, image_url: publicUrl });
+      toast.success('Imagem carregada com sucesso!');
     } catch (error) {
-      console.error('Error uploading image:', error);
-      toast.error("Erro ao enviar imagem");
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao fazer upload da imagem');
+    } finally {
+      setIsUploadingMainImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione apenas arquivos de imagem');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    setIsUploadingImage(true);
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `gallery/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('travel-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('travel-images')
+        .getPublicUrl(filePath);
+
+      setNewGalleryImage({ ...newGalleryImage, url: publicUrl });
+      toast.success('Imagem carregada com sucesso!');
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao fazer upload da imagem');
     } finally {
       setIsUploadingImage(false);
-      // Reset input
       e.target.value = '';
     }
   };
@@ -270,12 +311,52 @@ const AdminGroups = () => {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="image_url">URL da Imagem Principal</Label>
-                        <Input
-                          id="image_url"
-                          value={formData.image_url}
-                          onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                        />
+                        <Label htmlFor="image_url">Imagem Principal</Label>
+                        <div className="space-y-2">
+                          <Input
+                            id="image_url"
+                            placeholder="URL da imagem (opcional)"
+                            value={formData.image_url}
+                            onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                          />
+                          <div className="flex gap-2">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleMainImageUpload}
+                              className="hidden"
+                              id="main-image-upload"
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => document.getElementById('main-image-upload')?.click()}
+                              disabled={isUploadingMainImage}
+                              className="w-full"
+                            >
+                              {isUploadingMainImage ? (
+                                <>
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  Enviando...
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="mr-2 h-4 w-4" />
+                                  Carregar Imagem
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          {formData.image_url && (
+                            <div className="relative aspect-video rounded-lg overflow-hidden border">
+                              <img
+                                src={formData.image_url}
+                                alt="Preview"
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
@@ -314,11 +395,21 @@ const AdminGroups = () => {
                       </div>
                       <div>
                         <Label htmlFor="itinerary">Roteiro Resumido</Label>
-                        <Textarea
-                          id="itinerary"
+                        <ReactQuill
+                          theme="snow"
                           value={formData.itinerary}
-                          onChange={(e) => setFormData({ ...formData, itinerary: e.target.value })}
-                          rows={5}
+                          onChange={(value) => setFormData({ ...formData, itinerary: value })}
+                          modules={{
+                            toolbar: [
+                              [{ header: [1, 2, 3, false] }],
+                              ['bold', 'italic', 'underline', 'strike'],
+                              [{ list: 'ordered' }, { list: 'bullet' }],
+                              ['link'],
+                              [{ color: [] }, { background: [] }],
+                              [{ align: [] }],
+                              ['clean']
+                            ]
+                          }}
                         />
                       </div>
                     </TabsContent>
