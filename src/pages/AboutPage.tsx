@@ -4,7 +4,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Mail, Phone } from "lucide-react";
+import heroImage from "@/assets/hero-jerusalem.jpg";
 
 const AboutPage = () => {
   const navigate = useNavigate();
@@ -27,7 +28,23 @@ const AboutPage = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      <main className="pt-32 pb-20 px-4">
+      {/* Hero Banner */}
+      <section className="relative h-[50vh] flex items-center justify-center overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${heroImage})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
+        </div>
+        
+        <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto animate-fade-in">
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight">
+            {page?.title || "Quem Somos"}
+          </h1>
+        </div>
+      </section>
+
+      <main className="py-20 px-4">
         <div className="container mx-auto max-w-4xl">
           <Button
             variant="ghost"
@@ -41,17 +58,12 @@ const AboutPage = () => {
           {isLoading ? (
             <p className="text-center">Carregando...</p>
           ) : page ? (
-            <>
-              <h1 className="text-4xl md:text-5xl font-bold mb-8">{page.title}</h1>
-              <div className="prose prose-lg max-w-none">
-                <p className="text-lg text-muted-foreground leading-relaxed whitespace-pre-line">
-                  {page.content}
-                </p>
-              </div>
-            </>
+            <div 
+              className="prose prose-lg max-w-none text-lg text-muted-foreground leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: page.content }}
+            />
           ) : (
             <div className="text-center">
-              <h1 className="text-4xl md:text-5xl font-bold mb-8">Quem Somos</h1>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 A Israel Travel é uma agência especializada em viagens para a Terra Santa, 
                 com anos de experiência em proporcionar experiências transformadoras e 
@@ -59,6 +71,38 @@ const AboutPage = () => {
               </p>
             </div>
           )}
+
+          {/* Contact Information */}
+          <div className="mt-16 bg-secondary/30 rounded-lg p-8">
+            <h2 className="text-3xl font-bold mb-6 text-center">Entre em Contato</h2>
+            <p className="text-center text-muted-foreground mb-8">
+              Tem dúvidas ou quer saber mais? Fale conosco!
+            </p>
+            <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+              <a 
+                href="mailto:contato@israeltravel.com" 
+                className="flex items-center gap-3 p-4 bg-card rounded-lg hover:bg-accent transition-colors"
+              >
+                <Mail className="h-5 w-5 text-primary" />
+                <div>
+                  <p className="font-semibold">Email</p>
+                  <p className="text-sm text-muted-foreground">contato@israeltravel.com</p>
+                </div>
+              </a>
+              <a 
+                href="https://wa.me/5511999999999" 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-4 bg-card rounded-lg hover:bg-accent transition-colors"
+              >
+                <Phone className="h-5 w-5 text-primary" />
+                <div>
+                  <p className="font-semibold">WhatsApp</p>
+                  <p className="text-sm text-muted-foreground">(11) 99999-9999</p>
+                </div>
+              </a>
+            </div>
+          </div>
         </div>
       </main>
 
