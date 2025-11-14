@@ -195,3 +195,56 @@ All colors MUST be HSL.
 .ql-toolbar button.ql-active .ql-fill {
   @apply fill-primary;
 }
+
+/* Prose styles for rendered HTML content */
+.prose {
+  @apply text-foreground;
+}
+
+.prose strong {
+  @apply font-semibold;
+}
+
+.prose em {
+  @apply italic;
+}
+
+.prose u {
+  @apply underline;
+}
+
+.prose s {
+  @apply line-through;
+}
+
+.prose ul {
+  @apply list-disc ml-6 my-2;
+}
+
+.prose ol {
+  @apply list-decimal ml-6 my-2;
+}
+
+.prose li {
+  @apply my-1;
+}
+
+.prose p {
+  @apply my-2;
+}
+
+.prose a {
+  @apply text-primary underline hover:text-primary-hover;
+}
+
+.prose h1 {
+  @apply text-2xl font-bold my-3;
+}
+
+.prose h2 {
+  @apply text-xl font-bold my-2;
+}
+
+.prose h3 {
+  @apply text-lg font-semibold my-2;
+}
