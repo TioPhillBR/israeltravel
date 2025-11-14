@@ -8,6 +8,7 @@ import { FAQ } from "@/components/FAQ";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { MobileNav } from "@/components/MobileNav";
+import { FloatingButtons } from "@/components/FloatingButtons";
 
 
 const Index = () => {
@@ -25,6 +26,7 @@ const Index = () => {
         </main>
         <Footer />
         <MobileNav />
+        <FloatingButtons />
       </div>
   );
 };
