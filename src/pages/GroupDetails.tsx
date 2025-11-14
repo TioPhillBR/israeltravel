@@ -319,19 +319,21 @@ const GroupDetails = () => {
                 {group.testimonials.map((testimonial: any, index: number) => (
                   <Card key={index}>
                     <CardContent className="pt-6">
-                      <div className="flex items-start gap-4">
-                        {testimonial.image && (
-                          <img
-                            src={testimonial.image}
-                            alt={testimonial.name}
-                            className="w-16 h-16 rounded-full object-cover"
+                      {testimonial.youtube_url && (
+                        <div className="aspect-video mb-4">
+                          <iframe
+                            width="100%"
+                            height="100%"
+                            src={`https://www.youtube.com/embed/${testimonial.youtube_url.split('v=')[1]?.split('&')[0] || testimonial.youtube_url.split('/').pop()}`}
+                            title={testimonial.participant_name}
+                            frameBorder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
                           />
-                        )}
-                        <div className="flex-1">
-                          <p className="text-muted-foreground italic mb-3">"{testimonial.text}"</p>
-                          <p className="font-semibold text-primary">— {testimonial.name}</p>
                         </div>
-                      </div>
+                      )}
+                      <div className="font-semibold text-primary">{testimonial.participant_name}</div>
+                      <p className="text-sm text-muted-foreground">{testimonial.caravan_name} - {testimonial.location}</p>
                     </CardContent>
                   </Card>
                 ))}
