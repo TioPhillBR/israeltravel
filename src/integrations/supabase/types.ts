@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      company_info: {
+        Row: {
+          about: string | null
+          address: string | null
+          company_name: string
+          email: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          about?: string | null
+          address?: string | null
+          company_name?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          about?: string | null
+          address?: string | null
+          company_name?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       contact_leads: {
         Row: {
           created_at: string
@@ -38,6 +71,33 @@ export type Database = {
           message?: string
           name?: string
           whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      faqs: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          order_index: number | null
+          question: string
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          order_index?: number | null
+          question: string
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          order_index?: number | null
+          question?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -92,26 +152,43 @@ export type Database = {
       gallery_images: {
         Row: {
           alt_text: string | null
+          category: string | null
           created_at: string
+          group_id: string | null
           id: string
           order_index: number | null
           url: string
+          year: number | null
         }
         Insert: {
           alt_text?: string | null
+          category?: string | null
           created_at?: string
+          group_id?: string | null
           id?: string
           order_index?: number | null
           url: string
+          year?: number | null
         }
         Update: {
           alt_text?: string | null
+          category?: string | null
           created_at?: string
+          group_id?: string | null
           id?: string
           order_index?: number | null
           url?: string
+          year?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "gallery_images_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pages: {
         Row: {
@@ -164,6 +241,33 @@ export type Database = {
           id?: string
           phone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      social_media: {
+        Row: {
+          created_at: string
+          icon_name: string
+          id: string
+          order_index: number | null
+          platform: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          icon_name: string
+          id?: string
+          order_index?: number | null
+          platform: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          icon_name?: string
+          id?: string
+          order_index?: number | null
+          platform?: string
+          url?: string
         }
         Relationships: []
       }
