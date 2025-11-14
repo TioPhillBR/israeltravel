@@ -1,6 +1,8 @@
-import { Home, Users, Image, Info, Mail } from "lucide-react";
+import { Home, Users, Image, Info, Mail, Plane } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export const MobileNav = () => {
+  const navigate = useNavigate();
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -41,6 +43,14 @@ export const MobileNav = () => {
         >
           <Info className="h-5 w-5" />
           <span className="text-xs">Sobre</span>
+        </button>
+        
+        <button
+          onClick={() => navigate("/passagens-aereas")}
+          className="flex flex-col items-center gap-1 px-3 py-2 text-muted-foreground hover:text-primary transition-colors"
+        >
+          <Plane className="h-5 w-5" />
+          <span className="text-xs">Passagens</span>
         </button>
         
         <button

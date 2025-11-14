@@ -126,6 +126,14 @@ export const Navbar = () => {
             >
               Tour Virtual
             </Link>
+            <Link
+              to="/passagens-aereas"
+              className={`transition-colors ${
+                shouldShowSolidBg ? "text-foreground" : "text-white"
+              } hover:text-primary`}
+            >
+              Passagens Aéreas
+            </Link>
             
             {user ? (
               <>
