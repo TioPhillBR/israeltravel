@@ -10,11 +10,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { Switch } from "@/components/ui/switch";
+import { SortableGalleryItem } from "@/components/SortableGalleryItem";
 
 const AdminGroups = () => {
   const navigate = useNavigate();
@@ -34,17 +38,17 @@ const AdminGroups = () => {
     not_included_items: [] as string[],
     daily_schedule: [] as Array<{ day: number; title: string; description: string }>,
     documents_requirements: "",
-    gallery_images: [] as Array<{ url: string; caption: string }>,
-    testimonials: [] as Array<{ name: string; text: string; image?: string }>,
+    gallery_images: [] as Array<{ url: string; caption: string; id: string }>,
+    testimonials: [] as Array<{ participant_name: string; caravan_name: string; location: string; youtube_url: string; show_on_home: boolean }>,
   });
 
   const [newDestination, setNewDestination] = useState("");
   const [newIncluded, setNewIncluded] = useState("");
   const [newNotIncluded, setNewNotIncluded] = useState("");
-  const [newGalleryImage, setNewGalleryImage] = useState({ url: "", caption: "" });
+  const [newGalleryImage, setNewGalleryImage] = useState({ url: "", caption: "", id: "" });
   const [newSchedule, setNewSchedule] = useState({ day: 1, title: "", description: "" });
   const [editingScheduleIndex, setEditingScheduleIndex] = useState<number | null>(null);
-  const [newTestimonial, setNewTestimonial] = useState({ name: "", text: "", image: "" });
+  const [newTestimonial, setNewTestimonial] = useState({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
 
@@ -136,9 +140,9 @@ const AdminGroups = () => {
     setNewDestination("");
     setNewIncluded("");
     setNewNotIncluded("");
-    setNewGalleryImage({ url: "", caption: "" });
+    setNewGalleryImage({ url: "", caption: "", id: "" });
     setNewSchedule({ day: 1, title: "", description: "" });
-    setNewTestimonial({ name: "", text: "", image: "" });
+    setNewTestimonial({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
   };
 
   const handleEdit = (group: any) => {
@@ -526,11 +530,21 @@ const AdminGroups = () => {
 
                       <div>
                         <Label htmlFor="documents_requirements">Documentos e Requisitos</Label>
-                        <Textarea
-                          id="documents_requirements"
+                        <ReactQuill
+                          theme="snow"
                           value={formData.documents_requirements}
-                          onChange={(e) => setFormData({ ...formData, documents_requirements: e.target.value })}
-                          rows={5}
+                          onChange={(value) => setFormData({ ...formData, documents_requirements: value })}
+                          modules={{
+                            toolbar: [
+                              [{ header: [1, 2, 3, false] }],
+                              ['bold', 'italic', 'underline', 'strike'],
+                              [{ list: 'ordered' }, { list: 'bullet' }],
+                              ['link'],
+                              [{ color: [] }, { background: [] }],
+                              [{ align: [] }],
+                              ['clean']
+                            ]
+                          }}
                           placeholder="Ex: Passaporte válido por 6 meses, vacinas recomendadas, etc."
                         />
                       </div>
@@ -697,44 +711,56 @@ const AdminGroups = () => {
                                   ...formData, 
                                   gallery_images: [...formData.gallery_images, { 
                                     url: newGalleryImage.url.trim(), 
-                                    caption: newGalleryImage.caption.trim() 
+                                    caption: newGalleryImage.caption.trim(),
+                                    id: `img-${Date.now()}`
                                   }] 
                                 });
-                                setNewGalleryImage({ url: "", caption: "" });
+                                setNewGalleryImage({ url: "", caption: "", id: "" });
                               }
                             }} className="w-full">Adicionar Imagem</Button>
                           </div>
                         </div>
 
-                        {/* Grid de imagens */}
-                        <div className="grid grid-cols-2 gap-4">
-                          {formData.gallery_images.map((img, idx) => (
-                            <div key={idx} className="relative group border rounded-lg overflow-hidden">
-                              <img src={img.url} alt={img.caption} className="w-full h-48 object-cover" />
-                              <div className="p-2 bg-background">
-                                <Input
-                                  placeholder="Editar legenda"
-                                  value={img.caption}
-                                  onChange={(e) => {
+                        {/* Grid de imagens com drag and drop */}
+                        <DndContext
+                          sensors={useSensors(
+                            useSensor(PointerSensor),
+                            useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+                          )}
+                          collisionDetection={closestCenter}
+                          onDragEnd={(event: DragEndEvent) => {
+                            const { active, over } = event;
+                            if (over && active.id !== over.id) {
+                              const oldIndex = formData.gallery_images.findIndex((img) => img.id === active.id);
+                              const newIndex = formData.gallery_images.findIndex((img) => img.id === over.id);
+                              setFormData({
+                                ...formData,
+                                gallery_images: arrayMove(formData.gallery_images, oldIndex, newIndex),
+                              });
+                            }
+                          }}
+                        >
+                          <SortableContext items={formData.gallery_images.map((img) => img.id)} strategy={verticalListSortingStrategy}>
+                            <div className="grid grid-cols-2 gap-4">
+                              {formData.gallery_images.map((img, idx) => (
+                                <SortableGalleryItem
+                                  key={img.id}
+                                  id={img.id}
+                                  url={img.url}
+                                  caption={img.caption}
+                                  onCaptionChange={(value) => {
                                     const updatedImages = [...formData.gallery_images];
-                                    updatedImages[idx] = { ...updatedImages[idx], caption: e.target.value };
+                                    updatedImages[idx] = { ...updatedImages[idx], caption: value };
                                     setFormData({ ...formData, gallery_images: updatedImages });
                                   }}
-                                  className="text-sm"
+                                  onRemove={() => {
+                                    setFormData({ ...formData, gallery_images: formData.gallery_images.filter((_, i) => i !== idx) });
+                                  }}
                                 />
-                              </div>
-                              <button
-                                type="button"
-                                className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={() => {
-                                  setFormData({ ...formData, gallery_images: formData.gallery_images.filter((_, i) => i !== idx) });
-                                }}
-                              >
-                                <X className="h-4 w-4" />
-                              </button>
+                              ))}
                             </div>
-                          ))}
-                        </div>
+                          </SortableContext>
+                        </DndContext>
                       </div>
                     </TabsContent>
 
@@ -744,31 +770,44 @@ const AdminGroups = () => {
                         <div className="space-y-2 mb-4 p-4 border rounded-lg">
                           <Input
                             placeholder="Nome do participante"
-                            value={newTestimonial.name}
-                            onChange={(e) => setNewTestimonial({ ...newTestimonial, name: e.target.value })}
-                          />
-                          <Textarea
-                            placeholder="Depoimento"
-                            value={newTestimonial.text}
-                            onChange={(e) => setNewTestimonial({ ...newTestimonial, text: e.target.value })}
-                            rows={3}
+                            value={newTestimonial.participant_name}
+                            onChange={(e) => setNewTestimonial({ ...newTestimonial, participant_name: e.target.value })}
                           />
                           <Input
-                            placeholder="URL da foto (opcional)"
-                            value={newTestimonial.image}
-                            onChange={(e) => setNewTestimonial({ ...newTestimonial, image: e.target.value })}
+                            placeholder="Nome da caravana"
+                            value={newTestimonial.caravan_name}
+                            onChange={(e) => setNewTestimonial({ ...newTestimonial, caravan_name: e.target.value })}
                           />
+                          <Input
+                            placeholder="Local de residência"
+                            value={newTestimonial.location}
+                            onChange={(e) => setNewTestimonial({ ...newTestimonial, location: e.target.value })}
+                          />
+                          <Input
+                            placeholder="URL do vídeo YouTube"
+                            value={newTestimonial.youtube_url}
+                            onChange={(e) => setNewTestimonial({ ...newTestimonial, youtube_url: e.target.value })}
+                          />
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={newTestimonial.show_on_home}
+                              onCheckedChange={(checked) => setNewTestimonial({ ...newTestimonial, show_on_home: checked })}
+                            />
+                            <Label>Mostrar na home</Label>
+                          </div>
                           <Button type="button" onClick={() => {
-                            if (newTestimonial.name.trim() && newTestimonial.text.trim()) {
+                            if (newTestimonial.participant_name.trim() && newTestimonial.youtube_url.trim()) {
                               setFormData({ 
                                 ...formData, 
                                 testimonials: [...formData.testimonials, { 
-                                  name: newTestimonial.name, 
-                                  text: newTestimonial.text,
-                                  ...(newTestimonial.image.trim() && { image: newTestimonial.image })
+                                  participant_name: newTestimonial.participant_name, 
+                                  caravan_name: newTestimonial.caravan_name,
+                                  location: newTestimonial.location,
+                                  youtube_url: newTestimonial.youtube_url,
+                                  show_on_home: newTestimonial.show_on_home
                                 }]
                               });
-                              setNewTestimonial({ name: "", text: "", image: "" });
+                              setNewTestimonial({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
                             }
                           }}>Adicionar Depoimento</Button>
                         </div>
@@ -777,10 +816,15 @@ const AdminGroups = () => {
                             <div key={idx} className="p-3 border rounded-lg">
                               <div className="flex justify-between items-start">
                                 <div className="flex-1">
-                                  <div className="font-semibold">{testimonial.name}</div>
-                                  <p className="text-sm text-muted-foreground mt-1">{testimonial.text}</p>
-                                  {testimonial.image && (
-                                    <img src={testimonial.image} alt={testimonial.name} className="w-16 h-16 rounded-full mt-2 object-cover" />
+                                  <div className="font-semibold">{testimonial.participant_name}</div>
+                                  <p className="text-sm text-muted-foreground mt-1">
+                                    Caravana: {testimonial.caravan_name} | {testimonial.location}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground mt-1">{testimonial.youtube_url}</p>
+                                  {testimonial.show_on_home && (
+                                    <span className="text-xs bg-primary text-primary-foreground px-2 py-1 rounded mt-2 inline-block">
+                                      Exibir na Home
+                                    </span>
                                   )}
                                 </div>
                                 <X className="h-4 w-4 cursor-pointer" onClick={() => {
