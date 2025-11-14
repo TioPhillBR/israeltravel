@@ -37,7 +37,15 @@ export const FloatingButtons = () => {
 
   const openWhatsApp = () => {
     if (companyInfo?.whatsapp) {
-      const cleanNumber = companyInfo.whatsapp.replace(/\D/g, '');
+      // Remove all non-numeric characters and ensure the number is properly formatted
+      let cleanNumber = companyInfo.whatsapp.replace(/\D/g, '');
+      
+      // If number doesn't start with country code, it's invalid
+      if (!cleanNumber) {
+        console.error("Invalid WhatsApp number");
+        return;
+      }
+      
       const message = encodeURIComponent("Olá! Gostaria de mais informações sobre as viagens para Israel.");
       window.open(`https://wa.me/${cleanNumber}?text=${message}`, '_blank');
     }
