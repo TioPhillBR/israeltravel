@@ -41,6 +41,54 @@ export type Database = {
         }
         Relationships: []
       }
+      flight_leads: {
+        Row: {
+          adults: number
+          children: number
+          children_ages: string | null
+          created_at: string
+          departure_date: string
+          destination: string
+          email: string
+          id: string
+          name: string
+          origin: string
+          return_date: string
+          total_people: number
+          whatsapp: string
+        }
+        Insert: {
+          adults: number
+          children?: number
+          children_ages?: string | null
+          created_at?: string
+          departure_date: string
+          destination: string
+          email: string
+          id?: string
+          name: string
+          origin: string
+          return_date: string
+          total_people: number
+          whatsapp: string
+        }
+        Update: {
+          adults?: number
+          children?: number
+          children_ages?: string | null
+          created_at?: string
+          departure_date?: string
+          destination?: string
+          email?: string
+          id?: string
+          name?: string
+          origin?: string
+          return_date?: string
+          total_people?: number
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       gallery_images: {
         Row: {
           alt_text: string | null

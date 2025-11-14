@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Package, Image, Video, Mail, FileText, Users } from "lucide-react";
+import { LogOut, Package, Image, Video, Mail, FileText, Users, Plane } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.avif";
 import { useAuth } from "@/hooks/useAuth";
@@ -88,6 +88,15 @@ const Admin = () => {
           >
             <Mail className="h-8 w-8 text-primary" />
             <span className="text-lg font-semibold">Mensagens de Contato</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            className="h-32 flex flex-col items-center justify-center gap-3 hover:shadow-medium transition-smooth"
+            onClick={() => navigate("/admin/passagens")}
+          >
+            <Plane className="h-8 w-8 text-primary" />
+            <span className="text-lg font-semibold">Passagens Aéreas</span>
           </Button>
 
           <Button

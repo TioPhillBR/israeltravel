@@ -17,6 +17,8 @@ import AdminTestimonials from "./pages/AdminTestimonials";
 import AdminLeads from "./pages/AdminLeads";
 import AdminPages from "./pages/AdminPages";
 import AdminUsers from "./pages/AdminUsers";
+import AdminFlightLeads from "./pages/AdminFlightLeads";
+import FlightBookingPage from "./pages/FlightBookingPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,12 +35,14 @@ const App = () => (
           <Route path="/quem-somos" element={<AboutPage />} />
           <Route path="/galeria" element={<GalleryPage />} />
           <Route path="/tour-virtual" element={<VirtualTourPage />} />
+          <Route path="/passagens-aereas" element={<FlightBookingPage />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
           <Route path="/admin/grupos" element={<ProtectedRoute requireAdmin><AdminGroups /></ProtectedRoute>} />
           <Route path="/admin/galeria" element={<ProtectedRoute requireAdmin><AdminGallery /></ProtectedRoute>} />
           <Route path="/admin/depoimentos" element={<ProtectedRoute requireAdmin><AdminTestimonials /></ProtectedRoute>} />
           <Route path="/admin/leads" element={<ProtectedRoute requireAdmin><AdminLeads /></ProtectedRoute>} />
+          <Route path="/admin/passagens" element={<ProtectedRoute requireAdmin><AdminFlightLeads /></ProtectedRoute>} />
           <Route path="/admin/paginas" element={<ProtectedRoute requireAdmin><AdminPages /></ProtectedRoute>} />
           <Route path="/admin/usuarios" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
