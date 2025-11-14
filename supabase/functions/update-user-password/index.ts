@@ -12,11 +12,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { userId, newPassword } = await req.json();
+    const { userId, email, newPassword } = await req.json();
 
-    if (!userId || !newPassword) {
+    if ((!userId && !email) || !newPassword) {
       return new Response(
-        JSON.stringify({ error: 'userId and newPassword are required' }),
+        JSON.stringify({ error: 'Either userId or email is required along with newPassword' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -33,9 +33,36 @@ Deno.serve(async (req) => {
       }
     );
 
+    let targetUserId = userId;
+
+    // If email is provided, look up the user by email
+    if (!targetUserId && email) {
+      console.log('Looking up user by email:', email);
+      const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+      
+      if (listError) {
+        console.error('Error listing users:', listError);
+        return new Response(
+          JSON.stringify({ error: listError.message }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const user = users.find(u => u.email === email);
+      if (!user) {
+        return new Response(
+          JSON.stringify({ error: 'User not found with that email' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      targetUserId = user.id;
+      console.log('Found user with ID:', targetUserId);
+    }
+
     // Update user password
     const { data, error } = await supabaseAdmin.auth.admin.updateUserById(
-      userId,
+      targetUserId,
       { password: newPassword }
     );
 
@@ -47,7 +74,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log('Password updated successfully for user:', userId);
+    console.log('Password updated successfully for user:', targetUserId);
 
     return new Response(
       JSON.stringify({ success: true, message: 'Password updated successfully' }),
