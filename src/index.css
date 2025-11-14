@@ -138,3 +138,60 @@ All colors MUST be HSL.
     transition: var(--transition-smooth);
   }
 }
+
+/* ReactQuill Styles */
+.ql-toolbar {
+  @apply bg-card border border-border rounded-t-md;
+}
+
+.ql-container {
+  @apply bg-background border border-border rounded-b-md;
+  min-height: 200px;
+}
+
+.ql-editor {
+  @apply text-foreground;
+  min-height: 200px;
+}
+
+.ql-editor.ql-blank::before {
+  @apply text-muted-foreground;
+}
+
+.ql-stroke {
+  @apply stroke-foreground;
+}
+
+.ql-fill {
+  @apply fill-foreground;
+}
+
+.ql-picker-label {
+  @apply text-foreground;
+}
+
+.ql-snow .ql-picker-options {
+  @apply bg-popover border border-border;
+}
+
+.ql-snow .ql-picker-item:hover {
+  @apply text-primary;
+}
+
+.ql-toolbar button:hover,
+.ql-toolbar button:focus,
+.ql-toolbar button.ql-active {
+  @apply text-primary;
+}
+
+.ql-toolbar button:hover .ql-stroke,
+.ql-toolbar button:focus .ql-stroke,
+.ql-toolbar button.ql-active .ql-stroke {
+  @apply stroke-primary;
+}
+
+.ql-toolbar button:hover .ql-fill,
+.ql-toolbar button:focus .ql-fill,
+.ql-toolbar button.ql-active .ql-fill {
+  @apply fill-primary;
+}

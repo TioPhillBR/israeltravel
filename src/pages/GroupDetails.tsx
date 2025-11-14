@@ -111,10 +111,8 @@ const GroupDetails = () => {
           {group.itinerary && (
             <div className="mb-8">
               <h2 className="text-2xl font-bold mb-4">Roteiro</h2>
-              <div className="bg-secondary/30 rounded-lg p-6">
-                <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
-                  {group.itinerary}
-                </p>
+              <div className="bg-secondary/30 rounded-lg p-6 prose prose-invert max-w-none">
+                <div dangerouslySetInnerHTML={{ __html: group.itinerary }} />
               </div>
             </div>
           )}
