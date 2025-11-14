@@ -12,10 +12,14 @@ import {
   PaginationNext, 
   PaginationPrevious 
 } from "@/components/ui/pagination";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Gallery = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedGroup, setSelectedGroup] = useState<string>("all");
+  const [selectedYear, setSelectedYear] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
   
@@ -24,7 +28,7 @@ export const Gallery = () => {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("gallery_images")
-        .select("*")
+        .select("*, travel_groups(id, title)")
         .order("order_index", { ascending: true })
         .order("created_at", { ascending: false });
       
@@ -33,13 +37,39 @@ export const Gallery = () => {
     },
   });
 
+  const { data: groups = [] } = useQuery({
+    queryKey: ["gallery-groups-filter"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("travel_groups")
+        .select("id, title")
+        .order("title");
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const availableYears = useMemo(() => {
+    if (!images) return [];
+    const years = images
+      .map((img: any) => img.year)
+      .filter((year: any): year is number => typeof year === 'number');
+    const uniqueYears = Array.from(new Set(years));
+    return uniqueYears.sort((a: number, b: number) => b - a);
+  }, [images]);
+
   const filteredImages = useMemo(() => {
     if (!images) return [];
     
-    return images.filter(image => 
-      image.alt_text?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [images, searchTerm]);
+    return images.filter((image: any) => {
+      const matchesSearch = image.alt_text?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = selectedCategory === "all" || image.category === selectedCategory;
+      const matchesGroup = selectedGroup === "all" || image.group_id === selectedGroup;
+      const matchesYear = selectedYear === "all" || String(image.year) === selectedYear;
+      
+      return matchesSearch && matchesCategory && matchesGroup && matchesYear;
+    });
+  }, [images, searchTerm, selectedCategory, selectedGroup, selectedYear]);
 
   const totalPages = Math.ceil(filteredImages.length / itemsPerPage);
   const paginatedImages = filteredImages.slice(
@@ -62,19 +92,62 @@ export const Gallery = () => {
             </p>
           </div>
 
-          <div className="mb-8 max-w-md mx-auto">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
-                type="text"
-                placeholder="Buscar fotos..."
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="pl-10"
-              />
+          <div className="mb-8 space-y-4">
+            <div className="max-w-md mx-auto">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                <Input
+                  type="text"
+                  placeholder="Buscar fotos..."
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+              <Select value={selectedCategory} onValueChange={(value) => { setSelectedCategory(value); setCurrentPage(1); }}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Categoria" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas as Categorias</SelectItem>
+                  <SelectItem value="principal">Principal</SelectItem>
+                  <SelectItem value="geral">Geral</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={selectedGroup} onValueChange={(value) => { setSelectedGroup(value); setCurrentPage(1); }}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Grupo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os Grupos</SelectItem>
+                  {groups.map((group: any) => (
+                    <SelectItem key={group.id} value={group.id}>
+                      {group.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={selectedYear} onValueChange={(value) => { setSelectedYear(value); setCurrentPage(1); }}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Ano" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os Anos</SelectItem>
+                  {availableYears.map((year: number) => (
+                    <SelectItem key={year} value={String(year)}>
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

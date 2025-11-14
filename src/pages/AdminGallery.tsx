@@ -18,12 +18,15 @@ const AdminGallery = () => {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
-  const [localImages, setLocalImages] = useState<Array<{ id: string; url: string; alt_text: string | null; order_index: number | null }>>([]);
+  const [localImages, setLocalImages] = useState<Array<{ id: string; url: string; alt_text: string | null; order_index: number | null; category: string; group_id: string | null; year: number | null }>>([]);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [formData, setFormData] = useState({
     url: "",
     alt_text: "",
     order_index: 0,
+    category: "geral",
+    group_id: null as string | null,
+    year: new Date().getFullYear(),
   });
 
   const sensors = useSensors(
@@ -49,6 +52,18 @@ const AdminGallery = () => {
     },
   });
 
+  const { data: groups = [] } = useQuery({
+    queryKey: ["travel-groups-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("travel_groups")
+        .select("id, title, year")
+        .order("year", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
   useEffect(() => {
     if (images) {
       setLocalImages(images);
@@ -65,7 +80,7 @@ const AdminGallery = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-gallery"] });
       toast.success("Imagem adicionada com sucesso!");
       setIsDialogOpen(false);
-      setFormData({ url: "", alt_text: "", order_index: 0 });
+      setFormData({ url: "", alt_text: "", order_index: 0, category: "geral", group_id: null, year: new Date().getFullYear() });
     },
     onError: () => toast.error("Erro ao adicionar imagem"),
   });
@@ -75,17 +90,23 @@ const AdminGallery = () => {
       const updates = images.map((img, index) => 
         (supabase as any)
           .from("gallery_images")
-          .update({ order_index: index, alt_text: img.alt_text })
+          .update({ 
+            order_index: index, 
+            alt_text: img.alt_text,
+            category: img.category,
+            group_id: img.group_id,
+            year: img.year
+          })
           .eq("id", img.id)
       );
       await Promise.all(updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-gallery"] });
-      toast.success("Ordem e legendas atualizadas com sucesso!");
+      toast.success("Alterações salvas com sucesso!");
       setHasChanges(false);
     },
-    onError: () => toast.error("Erro ao atualizar ordem"),
+    onError: () => toast.error("Erro ao salvar alterações"),
   });
 
   const deleteMutation = useMutation({
@@ -250,6 +271,45 @@ const AdminGallery = () => {
                         placeholder="Descrição da imagem"
                         value={formData.alt_text}
                         onChange={(e) => setFormData({ ...formData, alt_text: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="category">Categoria</Label>
+                      <select
+                        id="category"
+                        value={formData.category}
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        className="w-full px-3 py-2 border rounded-md bg-background"
+                      >
+                        <option value="geral">Geral</option>
+                        <option value="principal">Principal</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label htmlFor="group_id">Grupo Associado (Opcional)</Label>
+                      <select
+                        id="group_id"
+                        value={formData.group_id || ""}
+                        onChange={(e) => setFormData({ ...formData, group_id: e.target.value || null })}
+                        className="w-full px-3 py-2 border rounded-md bg-background"
+                      >
+                        <option value="">Nenhum grupo</option>
+                        {groups.map((group: any) => (
+                          <option key={group.id} value={group.id}>
+                            {group.title} - {group.year}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <Label htmlFor="year">Ano</Label>
+                      <Input
+                        id="year"
+                        type="number"
+                        value={formData.year}
+                        onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) || new Date().getFullYear() })}
+                        min={2000}
+                        max={2100}
                       />
                     </div>
                     <Button type="submit" className="w-full" disabled={!formData.url}>

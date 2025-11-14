@@ -18,6 +18,10 @@ import AdminLeads from "./pages/AdminLeads";
 import AdminPages from "./pages/AdminPages";
 import AdminUsers from "./pages/AdminUsers";
 import AdminFlightLeads from "./pages/AdminFlightLeads";
+import AdminFAQs from "./pages/AdminFAQs";
+import AdminCompany from "./pages/AdminCompany";
+import AdminSocialMedia from "./pages/AdminSocialMedia";
+import Profile from "./pages/Profile";
 import FlightBookingPage from "./pages/FlightBookingPage";
 import NotFound from "./pages/NotFound";
 
@@ -36,6 +40,7 @@ const App = () => (
           <Route path="/galeria" element={<GalleryPage />} />
           <Route path="/tour-virtual" element={<VirtualTourPage />} />
           <Route path="/passagens-aereas" element={<FlightBookingPage />} />
+          <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
           <Route path="/admin/grupos" element={<ProtectedRoute requireAdmin><AdminGroups /></ProtectedRoute>} />
@@ -45,6 +50,9 @@ const App = () => (
           <Route path="/admin/passagens" element={<ProtectedRoute requireAdmin><AdminFlightLeads /></ProtectedRoute>} />
           <Route path="/admin/paginas" element={<ProtectedRoute requireAdmin><AdminPages /></ProtectedRoute>} />
           <Route path="/admin/usuarios" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
+          <Route path="/admin/faqs" element={<ProtectedRoute requireAdmin><AdminFAQs /></ProtectedRoute>} />
+          <Route path="/admin/empresa" element={<ProtectedRoute requireAdmin><AdminCompany /></ProtectedRoute>} />
+          <Route path="/admin/redes-sociais" element={<ProtectedRoute requireAdmin><AdminSocialMedia /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
