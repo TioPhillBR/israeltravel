@@ -39,10 +39,14 @@ export const FloatingButtons = () => {
 
   const openWhatsApp = () => {
     if (companyInfo?.whatsapp) {
-      // Remove all non-numeric characters and ensure the number is properly formatted
+      // Remove all non-numeric characters
       let cleanNumber = companyInfo.whatsapp.replace(/\D/g, '');
       
-      // If number doesn't start with country code, it's invalid
+      // Ensure number starts with country code 55
+      if (!cleanNumber.startsWith('55')) {
+        cleanNumber = '55' + cleanNumber;
+      }
+      
       if (!cleanNumber) {
         console.error("Invalid WhatsApp number");
         return;

@@ -96,7 +96,13 @@ const AdminCompany = () => {
 
   const getWhatsAppPreview = (number: string): string => {
     if (!number) return "";
-    const cleanNumber = number.replace(/\D/g, '');
+    let cleanNumber = number.replace(/\D/g, '');
+    
+    // Ensure number starts with country code 55
+    if (!cleanNumber.startsWith('55')) {
+      cleanNumber = '55' + cleanNumber;
+    }
+    
     return `https://wa.me/${cleanNumber}`;
   };
 
@@ -368,16 +374,6 @@ const AdminCompany = () => {
                       maxLength={2}
                     />
                   </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="address">Endereço Completo (Legado)</Label>
-                  <Input
-                    id="address"
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="Endereço completo (campo legado)"
-                  />
                 </div>
               </div>
 
