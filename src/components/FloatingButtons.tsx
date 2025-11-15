@@ -58,7 +58,7 @@ export const FloatingButtons = () => {
       {companyInfo?.whatsapp && (
         <button
           onClick={openWhatsApp}
-          className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110"
+          className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 animate-pulse"
           aria-label="Contato via WhatsApp"
         >
           <img src={whatsappLogo} alt="WhatsApp" className="h-full w-full" />
