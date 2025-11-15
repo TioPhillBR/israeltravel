@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { MessageCircle, ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import whatsappLogo from "@/assets/whatsapp-logo.png";
 
 export const FloatingButtons = () => {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -55,14 +56,13 @@ export const FloatingButtons = () => {
     <>
       {/* Botão WhatsApp - Lado Direito */}
       {companyInfo?.whatsapp && (
-        <Button
+        <button
           onClick={openWhatsApp}
-          size="lg"
-          className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 bg-[#25D366] hover:bg-[#20BA5A] text-white"
+          className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110"
           aria-label="Contato via WhatsApp"
         >
-          <MessageCircle className="h-6 w-6" />
-        </Button>
+          <img src={whatsappLogo} alt="WhatsApp" className="h-full w-full" />
+        </button>
       )}
 
       {/* Botão Voltar ao Topo - Lado Esquerdo */}
