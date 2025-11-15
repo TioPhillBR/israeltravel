@@ -21,6 +21,7 @@ import AdminFlightLeads from "./pages/AdminFlightLeads";
 import AdminFAQs from "./pages/AdminFAQs";
 import AdminCompany from "./pages/AdminCompany";
 import AdminSocialMedia from "./pages/AdminSocialMedia";
+import AdminCostCalculator from "./pages/AdminCostCalculator";
 import Profile from "./pages/Profile";
 import FlightBookingPage from "./pages/FlightBookingPage";
 import NotFound from "./pages/NotFound";
@@ -53,6 +54,7 @@ const App = () => (
           <Route path="/admin/faqs" element={<ProtectedRoute requireAdmin><AdminFAQs /></ProtectedRoute>} />
           <Route path="/admin/empresa" element={<ProtectedRoute requireAdmin><AdminCompany /></ProtectedRoute>} />
           <Route path="/admin/redes-sociais" element={<ProtectedRoute requireAdmin><AdminSocialMedia /></ProtectedRoute>} />
+          <Route path="/admin/calculadora" element={<ProtectedRoute requireAdmin><AdminCostCalculator /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

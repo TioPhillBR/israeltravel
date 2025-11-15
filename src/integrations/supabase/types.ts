@@ -316,6 +316,71 @@ export type Database = {
         }
         Relationships: []
       }
+      travel_group_costs: {
+        Row: {
+          aereo_domestico: number
+          aereo_internacional: number
+          ajuda_ministerial: number
+          created_at: string
+          custo_operacional: number
+          group_id: string
+          id: string
+          lucro: number
+          markup_percentual: number
+          outros_custos: Json
+          preco_venda: number
+          seguro_viagem: number
+          taxas_terceiros: number
+          terrestre: number
+          total_custos: number
+          updated_at: string
+        }
+        Insert: {
+          aereo_domestico?: number
+          aereo_internacional?: number
+          ajuda_ministerial?: number
+          created_at?: string
+          custo_operacional?: number
+          group_id: string
+          id?: string
+          lucro?: number
+          markup_percentual?: number
+          outros_custos?: Json
+          preco_venda?: number
+          seguro_viagem?: number
+          taxas_terceiros?: number
+          terrestre?: number
+          total_custos?: number
+          updated_at?: string
+        }
+        Update: {
+          aereo_domestico?: number
+          aereo_internacional?: number
+          ajuda_ministerial?: number
+          created_at?: string
+          custo_operacional?: number
+          group_id?: string
+          id?: string
+          lucro?: number
+          markup_percentual?: number
+          outros_custos?: Json
+          preco_venda?: number
+          seguro_viagem?: number
+          taxas_terceiros?: number
+          terrestre?: number
+          total_custos?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_group_costs_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: true
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       travel_groups: {
         Row: {
           created_at: string
