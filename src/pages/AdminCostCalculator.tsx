@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Plus, Trash2, Save, DollarSign } from "lucide-react";
+import { ArrowLeft, Save, DollarSign } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.avif";
 import { useAuth } from "@/hooks/useAuth";
@@ -30,6 +30,17 @@ interface CostData {
   outros_custos: CustomCost[];
   markup_percentual: number;
 }
+
+const formatDecimalInput = (value: number): string => {
+  return value.toString().replace('.', ',');
+};
+
+const parseDecimalInput = (value: string): number => {
+  const cleaned = value.replace(/[^\d,.-]/g, '');
+  const normalized = cleaned.replace(',', '.');
+  const parsed = parseFloat(normalized);
+  return isNaN(parsed) ? 0 : parsed;
+};
 
 const AdminCostCalculator = () => {
   const navigate = useNavigate();
@@ -151,8 +162,9 @@ const AdminCostCalculator = () => {
     },
   });
 
-  const handleCostChange = (field: keyof CostData, value: number) => {
-    setCosts((prev) => ({ ...prev, [field]: Math.max(0, value) }));
+  const handleCostChange = (field: keyof CostData, value: string) => {
+    const numericValue = parseDecimalInput(value);
+    setCosts((prev) => ({ ...prev, [field]: Math.max(0, numericValue) }));
   };
 
   const formatCurrency = (value: number, currency: 'USD' | 'BRL' = 'BRL') => {
@@ -168,6 +180,16 @@ const AdminCostCalculator = () => {
     return <div className="min-h-screen bg-background flex items-center justify-center"><p>Carregando...</p></div>;
   }
 
+  const costFields = [
+    { id: 'terrestre', label: 'Terrestre' },
+    { id: 'aereo_internacional', label: 'Aéreo Internacional' },
+    { id: 'aereo_domestico', label: 'Aéreo Doméstico' },
+    { id: 'seguro_viagem', label: 'Seguro Viagem' },
+    { id: 'taxas_terceiros', label: 'Taxas de Terceiros' },
+    { id: 'ajuda_ministerial', label: 'Ajuda Ministerial' },
+    { id: 'custo_operacional', label: 'Custo Operacional' },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <nav className="bg-card border-b">
@@ -176,7 +198,9 @@ const AdminCostCalculator = () => {
             <img src={logo} alt="Israel Travel" className="h-10" />
             <h1 className="text-xl font-bold">Calculadora de Custo</h1>
           </div>
-          <Button variant="ghost" onClick={() => navigate("/admin")}><ArrowLeft className="mr-2 h-4 w-4" />Voltar</Button>
+          <Button variant="ghost" onClick={() => navigate("/admin")}>
+            <ArrowLeft className="mr-2 h-4 w-4" />Voltar
+          </Button>
         </div>
       </nav>
 
@@ -199,46 +223,99 @@ const AdminCostCalculator = () => {
           <>
             <Card className="mb-6 bg-primary/5 border-primary/20">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2"><DollarSign className="h-5 w-5" />Cotação do Dólar</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <DollarSign className="h-5 w-5" />Cotação do Dólar
+                </CardTitle>
+                <CardDescription>Use vírgula para decimais (ex: 5,85)</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-4">
                   <Label className="text-lg font-semibold">R$</Label>
-                  <Input type="number" step="0.01" min="0" value={cotacaoDolar} onChange={(e) => setCotacaoDolar(Number(e.target.value) || 0)} className="max-w-[200px]" />
-                  <span className="text-sm text-muted-foreground">por dólar</span>
+                  <Input
+                    type="text"
+                    value={formatDecimalInput(cotacaoDolar)}
+                    onChange={(e) => setCotacaoDolar(parseDecimalInput(e.target.value))}
+                    className="max-w-[200px]"
+                    placeholder="5,00"
+                  />
                 </div>
               </CardContent>
             </Card>
 
-            {/* Simplified UI with conversion display */}
             <Card className="mb-6">
-              <CardHeader><CardTitle>Custos (USD)</CardTitle></CardHeader>
+              <CardHeader>
+                <CardTitle>Custos (USD)</CardTitle>
+                <CardDescription>Use vírgula para decimais (ex: 1250,50)</CardDescription>
+              </CardHeader>
               <CardContent className="space-y-4">
-                {[
-                  { id: 'terrestre', label: 'Terrestre' },
-                  { id: 'aereo_internacional', label: 'Aéreo Internacional' },
-                  { id: 'aereo_domestico', label: 'Aéreo Doméstico' },
-                  { id: 'seguro_viagem', label: 'Seguro Viagem' },
-                  { id: 'taxas_terceiros', label: 'Taxas de Terceiros' },
-                  { id: 'ajuda_ministerial', label: 'Ajuda Ministerial' },
-                  { id: 'custo_operacional', label: 'Custo Operacional' },
-                ].map(field => (
-                  <div key={field.id} className="space-y-1">
-                    <Label>{field.label} (USD)</Label>
-                    <Input type="number" step="0.01" value={costs[field.id as keyof CostData] as number} onChange={(e) => handleCostChange(field.id as keyof CostData, parseFloat(e.target.value) || 0)} />
-                    <p className="text-sm text-muted-foreground">{formatCurrency(convertToBRL(costs[field.id as keyof CostData] as number))}</p>
-                  </div>
-                ))}
-                <div className="pt-4"><Label>Markup (%)</Label><Input type="number" step="0.1" value={costs.markup_percentual} onChange={(e) => handleCostChange("markup_percentual", parseFloat(e.target.value) || 0)} /></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {costFields.map(field => (
+                    <div key={field.id} className="space-y-2">
+                      <Label htmlFor={field.id}>{field.label}</Label>
+                      <Input
+                        id={field.id}
+                        type="text"
+                        value={formatDecimalInput(costs[field.id as keyof CostData] as number)}
+                        onChange={(e) => handleCostChange(field.id as keyof CostData, e.target.value)}
+                        placeholder="0,00"
+                      />
+                      <p className="text-sm text-muted-foreground">
+                        {formatCurrency(convertToBRL(costs[field.id as keyof CostData] as number))}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <Separator />
+
+                <div className="max-w-xs space-y-2">
+                  <Label htmlFor="markup">Markup (%)</Label>
+                  <Input
+                    id="markup"
+                    type="text"
+                    value={formatDecimalInput(costs.markup_percentual)}
+                    onChange={(e) => handleCostChange("markup_percentual", e.target.value)}
+                    placeholder="15,5"
+                  />
+                </div>
               </CardContent>
             </Card>
 
             <Card className="mb-6">
               <CardHeader><CardTitle>Resultados</CardTitle></CardHeader>
-              <CardContent className="grid gap-4">
-                <div><strong>Total:</strong> {formatCurrency(totalCustos, 'USD')} / {formatCurrency(convertToBRL(totalCustos))}</div>
-                <div><strong>Preço Venda:</strong> {formatCurrency(precoVenda, 'USD')} / {formatCurrency(convertToBRL(precoVenda))}</div>
-                <div><strong>Lucro:</strong> {formatCurrency(lucro, 'USD')} / {formatCurrency(convertToBRL(lucro))} ({margemLucro.toFixed(2)}%)</div>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Total de Custos</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-1">
+                      <p className="text-2xl font-bold">{formatCurrency(totalCustos, 'USD')}</p>
+                      <p className="text-sm text-muted-foreground">{formatCurrency(convertToBRL(totalCustos))}</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-green-50 dark:bg-green-950/20 border-green-200">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Preço de Venda</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-1">
+                      <p className="text-2xl font-bold">{formatCurrency(precoVenda, 'USD')}</p>
+                      <p className="text-sm text-muted-foreground">{formatCurrency(convertToBRL(precoVenda))}</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-purple-50 dark:bg-purple-950/20 border-purple-200">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Lucro</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-1">
+                      <p className="text-2xl font-bold">{formatCurrency(lucro, 'USD')}</p>
+                      <p className="text-sm text-muted-foreground">{formatCurrency(convertToBRL(lucro))}</p>
+                      <p className="text-xs text-muted-foreground mt-2">Margem: {margemLucro.toFixed(2).replace('.', ',')}%</p>
+                    </CardContent>
+                  </Card>
+                </div>
               </CardContent>
             </Card>
 
