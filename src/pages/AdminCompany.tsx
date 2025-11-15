@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { ArrowLeft, ExternalLink, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,20 @@ const AdminCompany = () => {
     whatsapp: "",
     address: "",
   });
+
+  const validateWhatsApp = (number: string): boolean => {
+    if (!number) return false;
+    const cleanNumber = number.replace(/\D/g, '');
+    return cleanNumber.length >= 10 && cleanNumber.length <= 15;
+  };
+
+  const getWhatsAppPreview = (number: string): string => {
+    if (!number) return "";
+    const cleanNumber = number.replace(/\D/g, '');
+    return `https://wa.me/${cleanNumber}`;
+  };
+
+  const isWhatsAppValid = validateWhatsApp(formData.whatsapp);
 
   useEffect(() => {
     if (!isLoading && (!user || !isAdmin)) {
@@ -104,16 +119,18 @@ const AdminCompany = () => {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="text-sm font-medium">Nome da Empresa</label>
+                <Label htmlFor="company_name">Nome da Empresa</Label>
                 <Input
+                  id="company_name"
                   value={formData.company_name}
                   onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
                   required
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">Sobre</label>
+                <Label htmlFor="about">Sobre</Label>
                 <Textarea
+                  id="about"
                   value={formData.about}
                   onChange={(e) => setFormData({ ...formData, about: e.target.value })}
                   rows={5}
@@ -122,8 +139,9 @@ const AdminCompany = () => {
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium">Email</label>
+                  <Label htmlFor="email">Email</Label>
                   <Input
+                    id="email"
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -131,8 +149,9 @@ const AdminCompany = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Telefone</label>
+                  <Label htmlFor="phone">Telefone</Label>
                   <Input
+                    id="phone"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="(11) 99999-9999"
@@ -140,17 +159,52 @@ const AdminCompany = () => {
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium">WhatsApp</label>
-                  <Input
-                    value={formData.whatsapp}
-                    onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                    placeholder="5511999999999"
-                  />
+                <div className="space-y-2">
+                  <Label htmlFor="whatsapp">WhatsApp</Label>
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Input
+                        id="whatsapp"
+                        value={formData.whatsapp}
+                        onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                        placeholder="5511999999999"
+                        className={formData.whatsapp && !isWhatsAppValid ? "border-destructive" : ""}
+                      />
+                      {formData.whatsapp && (
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                          {isWhatsAppValid ? (
+                            <CheckCircle2 className="h-4 w-4 text-green-600" />
+                          ) : (
+                            <XCircle className="h-4 w-4 text-destructive" />
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {formData.whatsapp && (
+                      <div className="text-xs space-y-1">
+                        {isWhatsAppValid ? (
+                          <a
+                            href={getWhatsAppPreview(formData.whatsapp)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 text-primary hover:underline"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            Testar link: {getWhatsAppPreview(formData.whatsapp)}
+                          </a>
+                        ) : (
+                          <p className="text-destructive">
+                            Número inválido. Use formato internacional (ex: 5511999999999)
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div>
-                  <label className="text-sm font-medium">Endereço</label>
+                  <Label htmlFor="address">Endereço</Label>
                   <Input
+                    id="address"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     placeholder="Endereço completo"
