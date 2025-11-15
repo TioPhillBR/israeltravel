@@ -64,12 +64,15 @@ export function CostsTab({ groupId, groupSummary }: CostsTabProps) {
                   Total de Custos
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">
+              <CardContent className="space-y-2">
+                <p className="text-lg font-medium text-muted-foreground">
                   {formatCurrency(groupSummary.total_custos_usd, 'USD')}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-3xl font-bold text-foreground">
                   {formatCurrency(groupSummary.total_custos_brl)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Cotação: R$ {groupSummary.cotacao_dolar?.toFixed(2).replace('.', ',')}
                 </p>
               </CardContent>
             </Card>
@@ -80,12 +83,15 @@ export function CostsTab({ groupId, groupSummary }: CostsTabProps) {
                   Preço de Venda (por pessoa)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">
+              <CardContent className="space-y-2">
+                <p className="text-lg font-medium text-muted-foreground">
                   {formatCurrency(groupSummary.preco_venda_usd, 'USD')}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-3xl font-bold text-foreground">
                   {formatCurrency(groupSummary.preco_venda_usd * groupSummary.cotacao_dolar)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Cotação: R$ {groupSummary.cotacao_dolar?.toFixed(2).replace('.', ',')}
                 </p>
               </CardContent>
             </Card>
@@ -96,12 +102,15 @@ export function CostsTab({ groupId, groupSummary }: CostsTabProps) {
                   Lucro Projetado
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">
+              <CardContent className="space-y-2">
+                <p className="text-lg font-medium text-muted-foreground">
                   {formatCurrency(groupSummary.lucro_projetado_usd, 'USD')}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-3xl font-bold text-foreground">
                   {formatCurrency(groupSummary.lucro_projetado_usd * groupSummary.cotacao_dolar)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Cotação: R$ {groupSummary.cotacao_dolar?.toFixed(2).replace('.', ',')}
                 </p>
               </CardContent>
             </Card>

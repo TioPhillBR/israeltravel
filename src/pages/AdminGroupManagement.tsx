@@ -106,7 +106,27 @@ export default function AdminGroupManagement() {
           </Select>
 
           {selectedGroup && groupSummary && (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <>
+              {/* Cotação do Dólar Card */}
+              <Card className="bg-primary/5 border-primary/20">
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Cotação do Dólar (USD → BRL)</p>
+                      <p className="text-3xl font-bold text-primary mt-1">
+                        R$ {groupSummary.cotacao_dolar?.toFixed(2).replace('.', ',')}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Todos os valores em dólares são convertidos usando esta cotação
+                      </p>
+                    </div>
+                    <DollarSign className="h-12 w-12 text-primary/30" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Financial Summary Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
@@ -166,6 +186,7 @@ export default function AdminGroupManagement() {
                 </CardContent>
               </Card>
             </div>
+            </>
           )}
 
           {selectedGroup ? (

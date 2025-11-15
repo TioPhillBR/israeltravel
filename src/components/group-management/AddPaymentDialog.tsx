@@ -83,6 +83,17 @@ export function AddPaymentDialog({
     },
   });
 
+  const formatDecimalInput = (value: number): string => {
+    return value.toString().replace('.', ',');
+  };
+
+  const parseDecimalInput = (value: string): number => {
+    const cleaned = value.replace(/[^\d,.-]/g, '');
+    const normalized = cleaned.replace(',', '.');
+    const parsed = parseFloat(normalized);
+    return isNaN(parsed) ? 0 : parsed;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     addPayment.mutate(formData);
@@ -103,14 +114,17 @@ export function AddPaymentDialog({
             <Label htmlFor="valor">Valor (R$) *</Label>
             <Input
               id="valor"
-              type="number"
-              step="0.01"
-              value={formData.valor}
+              type="text"
+              value={formatDecimalInput(formData.valor)}
               onChange={(e) =>
-                setFormData({ ...formData, valor: Number(e.target.value) })
+                setFormData({ ...formData, valor: parseDecimalInput(e.target.value) })
               }
+              placeholder="0,00"
               required
             />
+            <p className="text-xs text-muted-foreground">
+              Use vírgula para decimais (ex: 150,00)
+            </p>
           </div>
 
           <div className="space-y-2">

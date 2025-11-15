@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -29,6 +29,17 @@ interface AddParticipantDialogProps {
   groupPrice: number;
 }
 
+const formatDecimalInput = (value: number): string => {
+  return value.toString().replace('.', ',');
+};
+
+const parseDecimalInput = (value: string): number => {
+  const cleaned = value.replace(/[^\d,.-]/g, '');
+  const normalized = cleaned.replace(',', '.');
+  const parsed = parseFloat(normalized);
+  return isNaN(parsed) ? 0 : parsed;
+};
+
 export function AddParticipantDialog({
   open,
   onOpenChange,
@@ -36,16 +47,40 @@ export function AddParticipantDialog({
   groupPrice,
 }: AddParticipantDialogProps) {
   const queryClient = useQueryClient();
+  const [valorUSD, setValorUSD] = useState<number>(0);
   const [formData, setFormData] = useState({
     nome_completo: "",
     email: "",
     telefone: "",
     cpf: "",
     data_nascimento: "",
-    valor_total: groupPrice,
+    valor_total: 0,
     observacoes: "",
     status: "ativo",
   });
+
+  const { data: groupCosts } = useQuery({
+    queryKey: ["group-costs", groupId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("travel_group_costs")
+        .select("cotacao_dolar, preco_venda")
+        .eq("group_id", groupId)
+        .maybeSingle();
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!groupId,
+  });
+
+  useEffect(() => {
+    if (groupCosts?.preco_venda) {
+      setValorUSD(groupCosts.preco_venda);
+      const valorBRL = groupCosts.preco_venda * (groupCosts.cotacao_dolar || 5);
+      setFormData(prev => ({ ...prev, valor_total: valorBRL }));
+    }
+  }, [groupCosts]);
 
   const { data: users } = useQuery({
     queryKey: ["users-profiles"],
@@ -85,7 +120,7 @@ export function AddParticipantDialog({
         telefone: "",
         cpf: "",
         data_nascimento: "",
-        valor_total: groupPrice,
+        valor_total: 0,
         observacoes: "",
         status: "ativo",
       });
@@ -111,10 +146,26 @@ export function AddParticipantDialog({
     }
   };
 
+  const handleValorUSDChange = (value: string) => {
+    const usdValue = parseDecimalInput(value);
+    setValorUSD(usdValue);
+    const brlValue = usdValue * (groupCosts?.cotacao_dolar || 5);
+    setFormData(prev => ({ ...prev, valor_total: brlValue }));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     addParticipant.mutate(formData);
   };
+
+  const formatCurrency = (value: number, currency: 'USD' | 'BRL' = 'BRL') => {
+    return new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'pt-BR', {
+      style: "currency",
+      currency: currency,
+    }).format(value);
+  };
+
+  const cotacao = groupCosts?.cotacao_dolar || 5;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -204,17 +255,26 @@ export function AddParticipantDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="valor_total">Valor Total (R$) *</Label>
+              <Label htmlFor="valor_usd">Valor do Pacote (USD) *</Label>
               <Input
-                id="valor_total"
-                type="number"
-                step="0.01"
-                value={formData.valor_total}
-                onChange={(e) =>
-                  setFormData({ ...formData, valor_total: Number(e.target.value) })
-                }
+                id="valor_usd"
+                type="text"
+                value={formatDecimalInput(valorUSD)}
+                onChange={(e) => handleValorUSDChange(e.target.value)}
+                placeholder="0,00"
                 required
               />
+              <div className="bg-primary/10 border border-primary/20 rounded-md p-3 mt-2">
+                <p className="text-sm font-medium text-muted-foreground">
+                  {formatCurrency(valorUSD, 'USD')}
+                </p>
+                <p className="text-xl font-bold text-foreground mt-1">
+                  {formatCurrency(formData.valor_total)}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Cotação: R$ {cotacao.toFixed(2).replace('.', ',')}
+                </p>
+              </div>
             </div>
           </div>
 
