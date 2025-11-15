@@ -24,6 +24,22 @@ const AdminCompany = () => {
     address: "",
   });
 
+  const formatWhatsApp = (value: string): string => {
+    // Remove tudo que não é número
+    const numbers = value.replace(/\D/g, '');
+    
+    // Aplica a máscara (XX) XXXXX-XXXX
+    if (numbers.length <= 2) {
+      return numbers;
+    } else if (numbers.length <= 7) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    } else if (numbers.length <= 11) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
+    } else {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+    }
+  };
+
   const validateWhatsApp = (number: string): boolean => {
     if (!number) return false;
     const cleanNumber = number.replace(/\D/g, '');
@@ -34,6 +50,11 @@ const AdminCompany = () => {
     if (!number) return "";
     const cleanNumber = number.replace(/\D/g, '');
     return `https://wa.me/${cleanNumber}`;
+  };
+
+  const handleWhatsAppChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatWhatsApp(e.target.value);
+    setFormData({ ...formData, whatsapp: formatted });
   };
 
   const isWhatsAppValid = validateWhatsApp(formData.whatsapp);
@@ -63,7 +84,7 @@ const AdminCompany = () => {
         about: companyInfo.about || "",
         email: companyInfo.email || "",
         phone: companyInfo.phone || "",
-        whatsapp: companyInfo.whatsapp || "",
+        whatsapp: formatWhatsApp(companyInfo.whatsapp || ""),
         address: companyInfo.address || "",
       });
     }
@@ -71,14 +92,20 @@ const AdminCompany = () => {
 
   const updateMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
+      // Limpa o WhatsApp antes de salvar (remove máscara)
+      const cleanData = {
+        ...data,
+        whatsapp: data.whatsapp.replace(/\D/g, '')
+      };
+      
       if (companyInfo?.id) {
         const { error } = await supabase
           .from("company_info")
-          .update(data)
+          .update(cleanData)
           .eq("id", companyInfo.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("company_info").insert([data]);
+        const { error } = await supabase.from("company_info").insert([cleanData]);
         if (error) throw error;
       }
     },
@@ -166,8 +193,9 @@ const AdminCompany = () => {
                       <Input
                         id="whatsapp"
                         value={formData.whatsapp}
-                        onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                        placeholder="5511999999999"
+                        onChange={handleWhatsAppChange}
+                        placeholder="(55) 11999-9999"
+                        maxLength={16}
                         className={formData.whatsapp && !isWhatsAppValid ? "border-destructive" : ""}
                       />
                       {formData.whatsapp && (
