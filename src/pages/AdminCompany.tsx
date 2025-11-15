@@ -24,22 +24,6 @@ const AdminCompany = () => {
     address: "",
   });
 
-  const formatWhatsApp = (value: string): string => {
-    // Remove tudo que não é número
-    const numbers = value.replace(/\D/g, '');
-    
-    // Aplica a máscara (XX) XXXXX-XXXX
-    if (numbers.length <= 2) {
-      return numbers;
-    } else if (numbers.length <= 7) {
-      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
-    } else if (numbers.length <= 11) {
-      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
-    } else {
-      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
-    }
-  };
-
   const formatPhone = (value: string): string => {
     // Remove tudo que não é número
     const numbers = value.replace(/\D/g, '');
@@ -68,10 +52,6 @@ const AdminCompany = () => {
     return `https://wa.me/${cleanNumber}`;
   };
 
-  const handleWhatsAppChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatWhatsApp(e.target.value);
-    setFormData({ ...formData, whatsapp: formatted });
-  };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatPhone(e.target.value);
@@ -105,7 +85,7 @@ const AdminCompany = () => {
         about: companyInfo.about || "",
         email: companyInfo.email || "",
         phone: formatPhone(companyInfo.phone || ""),
-        whatsapp: formatWhatsApp(companyInfo.whatsapp || ""),
+        whatsapp: companyInfo.whatsapp || "",
         address: companyInfo.address || "",
       });
     }
@@ -216,9 +196,8 @@ const AdminCompany = () => {
                       <Input
                         id="whatsapp"
                         value={formData.whatsapp}
-                        onChange={handleWhatsAppChange}
-                        placeholder="(55) 11999-9999"
-                        maxLength={16}
+                        onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                        placeholder="5511999999999"
                         className={formData.whatsapp && !isWhatsAppValid ? "border-destructive" : ""}
                       />
                       {formData.whatsapp && (
