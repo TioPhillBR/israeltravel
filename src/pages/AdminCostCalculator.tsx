@@ -155,6 +155,7 @@ const AdminCostCalculator = () => {
     onSuccess: () => {
       toast.success("Cálculo salvo com sucesso!");
       queryClient.invalidateQueries({ queryKey: ["travel-group-costs"] });
+      queryClient.invalidateQueries({ queryKey: ["group-financial-summary"] });
       refetchCosts();
     },
     onError: (error) => {
