@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import whatsappLogo from "@/assets/whatsapp-logo.png";
@@ -53,16 +54,23 @@ export const FloatingButtons = () => {
   };
 
   return (
-    <>
+    <TooltipProvider>
       {/* Botão WhatsApp - Lado Direito */}
       {companyInfo?.whatsapp && (
-        <button
-          onClick={openWhatsApp}
-          className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 animate-pulse"
-          aria-label="Contato via WhatsApp"
-        >
-          <img src={whatsappLogo} alt="WhatsApp" className="h-full w-full" />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={openWhatsApp}
+              className="fixed bottom-6 right-6 z-50 h-16 w-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 animate-pulse"
+              aria-label="Contato via WhatsApp"
+            >
+              <img src={whatsappLogo} alt="WhatsApp" className="h-full w-full" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="left">
+            <p>Fale conosco</p>
+          </TooltipContent>
+        </Tooltip>
       )}
 
       {/* Botão Voltar ao Topo - Lado Esquerdo */}
@@ -77,6 +85,6 @@ export const FloatingButtons = () => {
           <ArrowUp className="h-6 w-6" />
         </Button>
       )}
-    </>
+    </TooltipProvider>
   );
 };
