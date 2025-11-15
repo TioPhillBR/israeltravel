@@ -18,30 +18,51 @@ export type Database = {
         Row: {
           about: string | null
           address: string | null
+          bairro: string | null
+          cep: string | null
+          cidade: string | null
           company_name: string
+          complemento: string | null
           email: string | null
           id: string
+          logradouro: string | null
+          numero: string | null
           phone: string | null
+          uf: string | null
           updated_at: string
           whatsapp: string | null
         }
         Insert: {
           about?: string | null
           address?: string | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
           company_name?: string
+          complemento?: string | null
           email?: string | null
           id?: string
+          logradouro?: string | null
+          numero?: string | null
           phone?: string | null
+          uf?: string | null
           updated_at?: string
           whatsapp?: string | null
         }
         Update: {
           about?: string | null
           address?: string | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
           company_name?: string
+          complemento?: string | null
           email?: string | null
           id?: string
+          logradouro?: string | null
+          numero?: string | null
           phone?: string | null
+          uf?: string | null
           updated_at?: string
           whatsapp?: string | null
         }
