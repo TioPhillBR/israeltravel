@@ -40,6 +40,22 @@ const AdminCompany = () => {
     }
   };
 
+  const formatPhone = (value: string): string => {
+    // Remove tudo que não é número
+    const numbers = value.replace(/\D/g, '');
+    
+    // Aplica a máscara (XX) XXXX-XXXX ou (XX) XXXXX-XXXX
+    if (numbers.length <= 2) {
+      return numbers;
+    } else if (numbers.length <= 6) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    } else if (numbers.length <= 10) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+    } else {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+    }
+  };
+
   const validateWhatsApp = (number: string): boolean => {
     if (!number) return false;
     const cleanNumber = number.replace(/\D/g, '');
@@ -55,6 +71,11 @@ const AdminCompany = () => {
   const handleWhatsAppChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatWhatsApp(e.target.value);
     setFormData({ ...formData, whatsapp: formatted });
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhone(e.target.value);
+    setFormData({ ...formData, phone: formatted });
   };
 
   const isWhatsAppValid = validateWhatsApp(formData.whatsapp);
@@ -83,7 +104,7 @@ const AdminCompany = () => {
         company_name: companyInfo.company_name || "",
         about: companyInfo.about || "",
         email: companyInfo.email || "",
-        phone: companyInfo.phone || "",
+        phone: formatPhone(companyInfo.phone || ""),
         whatsapp: formatWhatsApp(companyInfo.whatsapp || ""),
         address: companyInfo.address || "",
       });
@@ -92,10 +113,11 @@ const AdminCompany = () => {
 
   const updateMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      // Limpa o WhatsApp antes de salvar (remove máscara)
+      // Limpa o WhatsApp e Telefone antes de salvar (remove máscaras)
       const cleanData = {
         ...data,
-        whatsapp: data.whatsapp.replace(/\D/g, '')
+        whatsapp: data.whatsapp.replace(/\D/g, ''),
+        phone: data.phone.replace(/\D/g, '')
       };
       
       if (companyInfo?.id) {
@@ -180,8 +202,9 @@ const AdminCompany = () => {
                   <Input
                     id="phone"
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={handlePhoneChange}
                     placeholder="(11) 99999-9999"
+                    maxLength={15}
                   />
                 </div>
               </div>
