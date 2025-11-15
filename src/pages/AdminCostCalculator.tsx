@@ -12,6 +12,7 @@ import logo from "@/assets/logo.avif";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 
 interface CustomCost {
   id: string;
@@ -134,8 +135,22 @@ const AdminCostCalculator = () => {
   const lucro = precoVenda - totalCustos;
   const margemLucro = precoVenda > 0 ? (lucro / precoVenda) * 100 : 0;
 
+  const costSchema = z.object({
+    cotacao_dolar: z.number().positive({ message: "A cotação do dólar deve ser maior que zero" }),
+  });
+
   const saveMutation = useMutation({
     mutationFn: async () => {
+      // Validar cotação do dólar
+      try {
+        costSchema.parse({ cotacao_dolar: cotacaoDolar });
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          throw new Error(error.errors[0].message);
+        }
+        throw error;
+      }
+
       const costData = {
         group_id: selectedGroupId,
         ...costs,
@@ -236,10 +251,15 @@ const AdminCostCalculator = () => {
                     type="text"
                     value={formatDecimalInput(cotacaoDolar)}
                     onChange={(e) => setCotacaoDolar(parseDecimalInput(e.target.value))}
-                    className="max-w-[200px]"
+                    className={`max-w-[200px] ${cotacaoDolar <= 0 ? "border-red-500" : ""}`}
                     placeholder="5,00"
                   />
                 </div>
+                {cotacaoDolar <= 0 && (
+                  <p className="text-sm text-red-500 mt-2">
+                    A cotação deve ser maior que zero
+                  </p>
+                )}
               </CardContent>
             </Card>
 
@@ -321,7 +341,10 @@ const AdminCostCalculator = () => {
             </Card>
 
             <div className="flex justify-end">
-              <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
+              <Button 
+                onClick={() => saveMutation.mutate()} 
+                disabled={saveMutation.isPending || cotacaoDolar <= 0}
+              >
                 <Save className="mr-2 h-4 w-4" />{saveMutation.isPending ? "Salvando..." : "Salvar"}
               </Button>
             </div>
