@@ -1,10 +1,11 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Trash2, Plus, Mail, Phone } from "lucide-react";
+import { Trash2, Plus, Mail, Phone, Receipt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { AddPaymentDialog } from "./AddPaymentDialog";
+import { ParticipantPaymentsDialog } from "./ParticipantPaymentsDialog";
 
 interface ParticipantCardProps {
   participant: any;
@@ -14,6 +15,7 @@ interface ParticipantCardProps {
 
 export function ParticipantCard({ participant, onDelete, groupId }: ParticipantCardProps) {
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
+  const [paymentsListOpen, setPaymentsListOpen] = useState(false);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
@@ -101,6 +103,14 @@ export function ParticipantCard({ participant, onDelete, groupId }: ParticipantC
             <div className="flex gap-2 ml-4">
               <Button
                 size="sm"
+                variant="outline"
+                onClick={() => setPaymentsListOpen(true)}
+              >
+                <Receipt className="h-4 w-4 mr-1" />
+                Ver Pagamentos
+              </Button>
+              <Button
+                size="sm"
                 onClick={() => setPaymentDialogOpen(true)}
                 disabled={participant.status !== "ativo"}
               >
@@ -125,6 +135,13 @@ export function ParticipantCard({ participant, onDelete, groupId }: ParticipantC
         participantId={participant.id}
         groupId={groupId}
         participantName={participant.nome_completo}
+      />
+
+      <ParticipantPaymentsDialog
+        open={paymentsListOpen}
+        onOpenChange={setPaymentsListOpen}
+        participant={participant}
+        groupId={groupId}
       />
     </>
   );
