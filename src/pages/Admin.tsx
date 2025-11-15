@@ -162,6 +162,15 @@ const Admin = () => {
             <Calculator className="h-8 w-8 text-primary" />
             <span className="text-lg font-semibold">Calculadora de Custo</span>
           </Button>
+
+          <Button
+            variant="outline"
+            className="h-32 flex flex-col items-center justify-center gap-3 hover:shadow-medium transition-smooth"
+            onClick={() => navigate("/admin/gestao-grupos")}
+          >
+            <Users className="h-8 w-8 text-primary" />
+            <span className="text-lg font-semibold">Gestão de Grupos</span>
+          </Button>
         </div>
       </main>
     </div>

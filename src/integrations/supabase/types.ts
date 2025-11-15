@@ -206,7 +206,167 @@ export type Database = {
             foreignKeyName: "gallery_images_group_id_fkey"
             columns: ["group_id"]
             isOneToOne: false
+            referencedRelation: "group_financial_summary"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "gallery_images_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
             referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_participants: {
+        Row: {
+          cpf: string | null
+          created_at: string
+          data_nascimento: string | null
+          email: string
+          group_id: string
+          id: string
+          nome_completo: string
+          observacoes: string | null
+          status: string
+          telefone: string | null
+          updated_at: string
+          user_id: string | null
+          valor_pago: number
+          valor_pendente: number | null
+          valor_total: number
+        }
+        Insert: {
+          cpf?: string | null
+          created_at?: string
+          data_nascimento?: string | null
+          email: string
+          group_id: string
+          id?: string
+          nome_completo: string
+          observacoes?: string | null
+          status?: string
+          telefone?: string | null
+          updated_at?: string
+          user_id?: string | null
+          valor_pago?: number
+          valor_pendente?: number | null
+          valor_total?: number
+        }
+        Update: {
+          cpf?: string | null
+          created_at?: string
+          data_nascimento?: string | null
+          email?: string
+          group_id?: string
+          id?: string
+          nome_completo?: string
+          observacoes?: string | null
+          status?: string
+          telefone?: string | null
+          updated_at?: string
+          user_id?: string | null
+          valor_pago?: number
+          valor_pendente?: number | null
+          valor_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_participants_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "group_financial_summary"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "group_participants_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_payments: {
+        Row: {
+          comprovante_url: string | null
+          confirmado_em: string | null
+          confirmado_por: string | null
+          created_at: string
+          data_pagamento: string
+          forma_pagamento: string
+          group_id: string
+          id: string
+          observacoes: string | null
+          participant_id: string
+          status: string
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          comprovante_url?: string | null
+          confirmado_em?: string | null
+          confirmado_por?: string | null
+          created_at?: string
+          data_pagamento: string
+          forma_pagamento: string
+          group_id: string
+          id?: string
+          observacoes?: string | null
+          participant_id: string
+          status?: string
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          comprovante_url?: string | null
+          confirmado_em?: string | null
+          confirmado_por?: string | null
+          created_at?: string
+          data_pagamento?: string
+          forma_pagamento?: string
+          group_id?: string
+          id?: string
+          observacoes?: string | null
+          participant_id?: string
+          status?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_payments_confirmado_por_fkey"
+            columns: ["confirmado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_payments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "group_financial_summary"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "group_payments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_payments_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "group_participants"
             referencedColumns: ["id"]
           },
         ]
@@ -321,6 +481,7 @@ export type Database = {
           aereo_domestico: number
           aereo_internacional: number
           ajuda_ministerial: number
+          cotacao_dolar: number
           created_at: string
           custo_operacional: number
           group_id: string
@@ -339,6 +500,7 @@ export type Database = {
           aereo_domestico?: number
           aereo_internacional?: number
           ajuda_ministerial?: number
+          cotacao_dolar?: number
           created_at?: string
           custo_operacional?: number
           group_id: string
@@ -357,6 +519,7 @@ export type Database = {
           aereo_domestico?: number
           aereo_internacional?: number
           ajuda_ministerial?: number
+          cotacao_dolar?: number
           created_at?: string
           custo_operacional?: number
           group_id?: string
@@ -372,6 +535,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "travel_group_costs_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: true
+            referencedRelation: "group_financial_summary"
+            referencedColumns: ["group_id"]
+          },
           {
             foreignKeyName: "travel_group_costs_group_id_fkey"
             columns: ["group_id"]
@@ -464,7 +634,26 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      group_financial_summary: {
+        Row: {
+          cotacao_dolar: number | null
+          group_id: string | null
+          lucro_projetado_usd: number | null
+          lucro_real_brl: number | null
+          percentual_recebido: number | null
+          preco_venda_usd: number | null
+          receita_pendente: number | null
+          receita_recebida: number | null
+          receita_total: number | null
+          status: string | null
+          title: string | null
+          total_custos_brl: number | null
+          total_custos_usd: number | null
+          total_participantes: number | null
+          year: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
