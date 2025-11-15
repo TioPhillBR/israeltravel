@@ -34,6 +34,51 @@ export const Footer = () => {
     return Icon ? <Icon className="h-5 w-5" /> : <Facebook className="h-5 w-5" />;
   };
 
+  const getFullAddress = () => {
+    if (!companyInfo) return null;
+    
+    const parts = [];
+    
+    // Logradouro e número
+    if (companyInfo.logradouro) {
+      let line = companyInfo.logradouro;
+      if (companyInfo.numero) {
+        line += `, ${companyInfo.numero}`;
+      }
+      if (companyInfo.complemento) {
+        line += ` - ${companyInfo.complemento}`;
+      }
+      parts.push(line);
+    }
+    
+    // Bairro
+    if (companyInfo.bairro) {
+      parts.push(companyInfo.bairro);
+    }
+    
+    // Cidade e UF
+    if (companyInfo.cidade || companyInfo.uf) {
+      let cityLine = '';
+      if (companyInfo.cidade) {
+        cityLine = companyInfo.cidade;
+      }
+      if (companyInfo.uf) {
+        cityLine += (cityLine ? ' - ' : '') + companyInfo.uf;
+      }
+      parts.push(cityLine);
+    }
+    
+    // CEP
+    if (companyInfo.cep) {
+      const formattedCep = companyInfo.cep.replace(/(\d{5})(\d{3})/, '$1-$2');
+      parts.push(`CEP: ${formattedCep}`);
+    }
+    
+    return parts.length > 0 ? parts.join('<br />') : null;
+  };
+
+  const fullAddress = getFullAddress();
+
   return (
     <footer className="bg-card border-t">
       <div className="container mx-auto px-4 py-12">
@@ -48,10 +93,10 @@ export const Footer = () => {
           <div>
             <h3 className="font-bold mb-4">Contato</h3>
             <div className="space-y-3 text-sm text-muted-foreground">
-              {companyInfo?.address && (
+              {fullAddress && (
                 <div className="flex items-start gap-2">
                   <MapPin className="h-4 w-4 mt-1 flex-shrink-0" />
-                  <span dangerouslySetInnerHTML={{ __html: companyInfo.address.replace(/\n/g, '<br />') }} />
+                  <span dangerouslySetInnerHTML={{ __html: fullAddress }} />
                 </div>
               )}
               {companyInfo?.phone && (
