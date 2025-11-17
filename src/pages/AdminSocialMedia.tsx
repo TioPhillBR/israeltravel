@@ -21,7 +21,37 @@ const socialMediaSchema = z.object({
   url: z.string()
     .trim()
     .url({ message: "URL inválida. Deve começar com http:// ou https://" })
-    .max(500, { message: "URL deve ter no máximo 500 caracteres" }),
+    .max(500, { message: "URL deve ter no máximo 500 caracteres" })
+    .refine((url) => {
+      // Impedir URLs com api.whatsapp.com
+      if (url.includes('api.whatsapp.com')) {
+        return false;
+      }
+      return true;
+    }, { message: "Use wa.me para links do WhatsApp, não api.whatsapp.com" })
+    .refine((url) => {
+      // Validar domínios comuns de redes sociais
+      const validDomains = [
+        'facebook.com', 'fb.com', 'instagram.com', 'twitter.com', 'x.com',
+        'youtube.com', 'youtu.be', 'linkedin.com', 'tiktok.com', 
+        'wa.me', 'whatsapp.com', 'pinterest.com', 'snapchat.com',
+        'reddit.com', 'tumblr.com', 'twitch.tv', 'vimeo.com'
+      ];
+      
+      try {
+        const urlObj = new URL(url);
+        const hostname = urlObj.hostname.toLowerCase().replace('www.', '');
+        
+        // Verificar se é um domínio válido de rede social
+        const isValidDomain = validDomains.some(domain => 
+          hostname === domain || hostname.endsWith('.' + domain)
+        );
+        
+        return isValidDomain;
+      } catch {
+        return false;
+      }
+    }, { message: "URL deve ser de uma rede social válida (Facebook, Instagram, WhatsApp, YouTube, LinkedIn, Twitter, TikTok, etc.)" }),
   icon_name: z.string()
     .trim()
     .min(1, { message: "Nome do ícone é obrigatório" })
@@ -263,7 +293,7 @@ const AdminSocialMedia = () => {
                 <p className="text-sm text-destructive mt-1">{errors.url}</p>
               )}
               <p className="text-xs text-muted-foreground mt-1">
-                Digite a URL completa incluindo http:// ou https://
+                Use URLs válidas de redes sociais. Para WhatsApp, use: https://wa.me/5511999999999
               </p>
             </div>
 
