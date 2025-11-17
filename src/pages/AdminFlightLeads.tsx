@@ -22,6 +22,18 @@ const AdminFlightLeads = () => {
     checkAuth();
   }, [navigate]);
 
+  const getWhatsAppLink = (phone: string) => {
+    if (!phone) return '';
+    let cleanNumber = phone.replace(/\D/g, '');
+    
+    // Ensure number starts with country code 55
+    if (!cleanNumber.startsWith('55')) {
+      cleanNumber = '55' + cleanNumber;
+    }
+    
+    return `https://wa.me/${cleanNumber}`;
+  };
+
   const { data: leads, isLoading } = useQuery({
     queryKey: ["admin-flight-leads"],
     queryFn: async () => {
@@ -89,7 +101,7 @@ const AdminFlightLeads = () => {
                                 variant="outline"
                                 asChild
                               >
-                                <a href={`https://wa.me/${lead.whatsapp}`} target="_blank" rel="noopener noreferrer">
+                                <a href={getWhatsAppLink(lead.whatsapp)} target="_blank" rel="noopener noreferrer">
                                   <MessageCircle className="h-4 w-4" />
                                 </a>
                               </Button>
