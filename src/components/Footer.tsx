@@ -34,6 +34,17 @@ export const Footer = () => {
     return Icon ? <Icon className="h-5 w-5" /> : <Facebook className="h-5 w-5" />;
   };
 
+  const getWhatsAppLink = (phone: string) => {
+    let cleanNumber = phone.replace(/\D/g, '');
+    
+    // Ensure number starts with country code 55
+    if (!cleanNumber.startsWith('55')) {
+      cleanNumber = '55' + cleanNumber;
+    }
+    
+    return `https://wa.me/${cleanNumber}`;
+  };
+
   const getFullAddress = () => {
     if (!companyInfo) return null;
     
@@ -109,7 +120,7 @@ export const Footer = () => {
                 <div className="flex items-center gap-2">
                   <MessageCircle className="h-4 w-4 flex-shrink-0" />
                   <a 
-                    href={`https://wa.me/${companyInfo.whatsapp.replace(/\D/g, '')}`}
+                    href={getWhatsAppLink(companyInfo.whatsapp)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-primary transition-colors"
