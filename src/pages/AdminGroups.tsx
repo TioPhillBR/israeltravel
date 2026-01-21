@@ -32,6 +32,7 @@ const AdminGroups = () => {
     image_url: "",
     year: new Date().getFullYear(),
     price: "",
+    max_participants: "",
     status: "open",
     itinerary: "",
     destinations: [] as string[],
@@ -83,6 +84,7 @@ const AdminGroups = () => {
       const { error } = await (supabase as any).from("travel_groups").insert([{
         ...data,
         price: data.price ? parseFloat(data.price) : null,
+        max_participants: data.max_participants ? parseInt(data.max_participants) : null,
       }]);
       if (error) throw error;
     },
@@ -102,6 +104,7 @@ const AdminGroups = () => {
         .update({
           ...data,
           price: data.price ? parseFloat(data.price) : null,
+          max_participants: data.max_participants ? parseInt(data.max_participants) : null,
         })
         .eq("id", id);
       if (error) throw error;
@@ -134,6 +137,7 @@ const AdminGroups = () => {
       image_url: "",
       year: new Date().getFullYear(),
       price: "",
+      max_participants: "",
       status: "open",
       itinerary: "",
       destinations: [],
@@ -162,6 +166,7 @@ const AdminGroups = () => {
       image_url: group.image_url || "",
       year: group.year,
       price: group.price?.toString() || "",
+      max_participants: group.max_participants?.toString() || "",
       status: group.status,
       itinerary: group.itinerary || "",
       destinations: group.destinations || [],
@@ -396,6 +401,16 @@ const AdminGroups = () => {
                             step="0.01"
                             value={formData.price}
                             onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="max_participants">Máx. Participantes</Label>
+                          <Input
+                            id="max_participants"
+                            type="number"
+                            placeholder="Ex: 40"
+                            value={formData.max_participants}
+                            onChange={(e) => setFormData({ ...formData, max_participants: e.target.value })}
                           />
                         </div>
                       </div>

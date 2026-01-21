@@ -563,6 +563,7 @@ export type Database = {
           image_url: string | null
           included_items: Json | null
           itinerary: string | null
+          max_participants: number | null
           not_included_items: Json | null
           price: number | null
           status: string
@@ -582,6 +583,7 @@ export type Database = {
           image_url?: string | null
           included_items?: Json | null
           itinerary?: string | null
+          max_participants?: number | null
           not_included_items?: Json | null
           price?: number | null
           status?: string
@@ -601,6 +603,7 @@ export type Database = {
           image_url?: string | null
           included_items?: Json | null
           itinerary?: string | null
+          max_participants?: number | null
           not_included_items?: Json | null
           price?: number | null
           status?: string

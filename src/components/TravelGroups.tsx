@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Calendar, MapPin, Search } from "lucide-react";
+import { Calendar, Users, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useMemo } from "react";
 import { 
@@ -16,6 +16,18 @@ import {
   PaginationPrevious 
 } from "@/components/ui/pagination";
 
+interface GroupWithParticipants {
+  id: string;
+  title: string;
+  description?: string;
+  image_url?: string;
+  year: number;
+  price?: number;
+  status: string;
+  max_participants?: number;
+  participants_count: number;
+}
+
 export const TravelGroups = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
@@ -23,16 +35,36 @@ export const TravelGroups = () => {
   const itemsPerPage = 6;
   
   const { data: groups, isLoading } = useQuery({
-    queryKey: ["travel-groups"],
+    queryKey: ["travel-groups-with-participants"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      // Fetch groups
+      const { data: groupsData, error: groupsError } = await supabase
         .from("travel_groups")
         .select("*")
         .order("year", { ascending: true })
         .order("created_at", { ascending: false });
       
-      if (error) throw error;
-      return data;
+      if (groupsError) throw groupsError;
+
+      // Fetch participant counts per group
+      const { data: participantCounts, error: countError } = await supabase
+        .from("group_participants")
+        .select("group_id")
+        .eq("status", "ativo");
+
+      if (countError) throw countError;
+
+      // Count participants per group
+      const countMap: Record<string, number> = {};
+      participantCounts?.forEach(p => {
+        countMap[p.group_id] = (countMap[p.group_id] || 0) + 1;
+      });
+
+      // Merge data
+      return groupsData?.map(group => ({
+        ...group,
+        participants_count: countMap[group.id] || 0
+      })) as GroupWithParticipants[];
     },
   });
 
@@ -91,53 +123,73 @@ export const TravelGroups = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {paginatedGroups?.map((group, index) => (
-            <Card 
-              key={group.id} 
-              className="overflow-hidden hover:shadow-large transition-smooth animate-fade-in group flex flex-col h-full"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              {group.image_url && (
-                <div className="aspect-video overflow-hidden">
-                  <img 
-                    src={group.image_url} 
-                    alt={group.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-smooth"
-                  />
-                </div>
-              )}
-              <CardHeader className="flex-grow">
-                <div className="flex items-center justify-between mb-2">
-                  <Badge variant={group.status === "open" ? "default" : "secondary"}>
-                    {group.status === "open" ? "Vagas Abertas" : "Esgotado"}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground flex items-center gap-1">
-                    <Calendar className="h-4 w-4" />
-                    {group.year}
-                  </span>
-                </div>
-                <CardTitle>{group.title}</CardTitle>
-                {group.description && (
-                  <CardDescription className="line-clamp-2">
-                    {group.description}
-                  </CardDescription>
+          {paginatedGroups?.map((group, index) => {
+            const availableSpots = group.max_participants 
+              ? group.max_participants - group.participants_count 
+              : null;
+            const isSoldOut = group.status !== "open" || (availableSpots !== null && availableSpots <= 0);
+            
+            return (
+              <Card 
+                key={group.id} 
+                className="overflow-hidden animate-fade-in group flex flex-col h-full border-2 border-transparent hover:border-primary/30 hover:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] hover:-translate-y-2 transition-all duration-300 ease-out"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                {group.image_url && (
+                  <div className="aspect-video overflow-hidden relative">
+                    <img 
+                      src={group.image_url} 
+                      alt={group.title}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </div>
                 )}
-              </CardHeader>
-              <CardContent className="mt-auto">
-                {group.price && (
-                  <p className="text-2xl font-bold text-primary mb-4">
-                    R$ {group.price.toLocaleString("pt-BR")}
-                  </p>
-                )}
-                <Button 
-                  className="w-full"
-                  onClick={() => navigate(`/grupo/${group.id}`)}
-                >
-                  Ver Detalhes
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+                <CardHeader className="flex-grow">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge variant={isSoldOut ? "secondary" : "default"}>
+                      {isSoldOut ? "Esgotado" : "Vagas Abertas"}
+                    </Badge>
+                    <span className="text-sm text-muted-foreground flex items-center gap-1">
+                      <Calendar className="h-4 w-4" />
+                      {group.year}
+                    </span>
+                  </div>
+                  <CardTitle className="group-hover:text-primary transition-colors duration-300">
+                    {group.title}
+                  </CardTitle>
+                  {group.description && (
+                    <CardDescription className="line-clamp-2">
+                      {group.description}
+                    </CardDescription>
+                  )}
+                </CardHeader>
+                <CardContent className="mt-auto space-y-4">
+                  <div className="flex items-center justify-between">
+                    {group.price && (
+                      <p className="text-2xl font-bold text-primary">
+                        R$ {group.price.toLocaleString("pt-BR")}
+                      </p>
+                    )}
+                    {availableSpots !== null && (
+                      <div className="flex items-center gap-1.5 text-sm">
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                        <span className={availableSpots <= 5 && availableSpots > 0 ? "text-orange-500 font-semibold" : "text-muted-foreground"}>
+                          {availableSpots > 0 ? `${availableSpots} vagas` : "Esgotado"}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <Button 
+                    className="w-full group-hover:bg-primary/90 transition-colors"
+                    onClick={() => navigate(`/grupo/${group.id}`)}
+                  >
+                    Ver Detalhes
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
         {filteredGroups.length === 0 && (
