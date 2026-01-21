@@ -79,6 +79,7 @@ const AdminGroups = () => {
   const [newTestimonial, setNewTestimonial] = useState({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
+  const [isUploadingBanner, setIsUploadingBanner] = useState(false);
   const [scheduleToRemove, setScheduleToRemove] = useState<number | null>(null);
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   const scheduleFormRef = useRef<HTMLDivElement>(null);
@@ -364,6 +365,48 @@ const AdminGroups = () => {
     }
   };
 
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Por favor, selecione apenas arquivos de imagem');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('A imagem deve ter no máximo 5MB');
+      return;
+    }
+
+    setIsUploadingBanner(true);
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `banners/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('travel-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('travel-images')
+        .getPublicUrl(filePath);
+
+      setFormData({ ...formData, services_banner_url: publicUrl });
+      toast.success('Banner carregado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao fazer upload do banner');
+    } finally {
+      setIsUploadingBanner(false);
+      e.target.value = '';
+    }
+  };
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -519,6 +562,34 @@ const AdminGroups = () => {
                             value={formData.services_banner_url}
                             onChange={(e) => setFormData({ ...formData, services_banner_url: e.target.value })}
                           />
+                          <div className="flex gap-2">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleBannerUpload}
+                              className="hidden"
+                              id="banner-upload"
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => document.getElementById('banner-upload')?.click()}
+                              disabled={isUploadingBanner}
+                              className="w-full"
+                            >
+                              {isUploadingBanner ? (
+                                <>
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  Enviando...
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="mr-2 h-4 w-4" />
+                                  Carregar Banner
+                                </>
+                              )}
+                            </Button>
+                          </div>
                           <p className="text-xs text-muted-foreground">
                             Imagem horizontal (recomendado: 1200x180px) com os serviços incluídos na viagem
                           </p>
@@ -529,6 +600,15 @@ const AdminGroups = () => {
                                 alt="Preview Banner Serviços"
                                 className="w-full h-auto object-cover"
                               />
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                className="absolute top-2 right-2 h-6 w-6"
+                                onClick={() => setFormData({ ...formData, services_banner_url: "" })}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
                             </div>
                           )}
                         </div>
