@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2, GripVertical, Crop } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2, GripVertical, Crop, Images } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ReactQuill from "react-quill";
@@ -22,6 +22,8 @@ import { SortableGalleryItem } from "@/components/SortableGalleryItem";
 import { SortableScheduleItem } from "@/components/SortableScheduleItem";
 import { SortablePaymentMethodItem } from "@/components/SortablePaymentMethodItem";
 import { ImageCropDialog } from "@/components/ImageCropDialog";
+import { GalleryCropDialog } from "@/components/GalleryCropDialog";
+import { compressImage, fileToDataUrl, validateImageFile } from "@/lib/imageUtils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -78,7 +80,7 @@ const AdminGroups = () => {
   const [newSchedule, setNewSchedule] = useState({ day: 1, title: "", description: "" });
   const [editingScheduleIndex, setEditingScheduleIndex] = useState<number | null>(null);
   const [newTestimonial, setNewTestimonial] = useState({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  
   const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
   const [scheduleToRemove, setScheduleToRemove] = useState<number | null>(null);
@@ -94,6 +96,12 @@ const AdminGroups = () => {
   const [mainImageCropOpen, setMainImageCropOpen] = useState(false);
   const [mainImageSrc, setMainImageSrc] = useState("");
   const [mainImageDragActive, setMainImageDragActive] = useState(false);
+
+  // Estados para galeria de imagens
+  const [galleryDragActive, setGalleryDragActive] = useState(false);
+  const [galleryCropOpen, setGalleryCropOpen] = useState(false);
+  const [galleryPendingImages, setGalleryPendingImages] = useState<Array<{ file: File; dataUrl: string; caption: string }>>([]);
+  const [isUploadingGallery, setIsUploadingGallery] = useState(false);
 
   // Função para salvar cronograma diretamente no banco
   const saveScheduleToDatabase = useCallback(async (schedule: typeof formData.daily_schedule) => {
@@ -334,33 +342,20 @@ const AdminGroups = () => {
     }
   };
 
-  // Validação comum de arquivo de imagem
-  const validateImageFile = (file: File): boolean => {
-    if (!file.type.startsWith('image/')) {
-      toast.error('Por favor, selecione apenas arquivos de imagem');
-      return false;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('A imagem deve ter no máximo 5MB');
+  // Usar utilitários de imagem do lib/imageUtils.ts
+  const handleValidateImageFile = (file: File): boolean => {
+    const result = validateImageFile(file, 10);
+    if (!result.valid && result.error) {
+      toast.error(result.error);
       return false;
     }
     return true;
   };
 
-  // Converter arquivo para Data URL
-  const fileToDataUrl = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  };
-
   // Handlers para imagem principal
   const handleMainImageFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !validateImageFile(file)) return;
+    if (!file || !handleValidateImageFile(file)) return;
     
     const dataUrl = await fileToDataUrl(file);
     setMainImageSrc(dataUrl);
@@ -373,7 +368,7 @@ const AdminGroups = () => {
     setMainImageDragActive(false);
     
     const file = e.dataTransfer.files?.[0];
-    if (!file || !validateImageFile(file)) return;
+    if (!file || !handleValidateImageFile(file)) return;
     
     const dataUrl = await fileToDataUrl(file);
     setMainImageSrc(dataUrl);
@@ -384,12 +379,15 @@ const AdminGroups = () => {
     setIsUploadingMainImage(true);
 
     try {
+      // Comprimir imagem antes do upload
+      const compressedBlob = await compressImage(croppedBlob, 1920, 0.85);
+      
       const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
       const filePath = `group-main/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('travel-images')
-        .upload(filePath, croppedBlob, {
+        .upload(filePath, compressedBlob, {
           contentType: 'image/jpeg',
         });
 
@@ -413,7 +411,7 @@ const AdminGroups = () => {
   // Handlers para banner
   const handleBannerFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !validateImageFile(file)) return;
+    if (!file || !handleValidateImageFile(file)) return;
 
     const dataUrl = await fileToDataUrl(file);
     setBannerImageSrc(dataUrl);
@@ -426,7 +424,7 @@ const AdminGroups = () => {
     setBannerDragActive(false);
     
     const file = e.dataTransfer.files?.[0];
-    if (!file || !validateImageFile(file)) return;
+    if (!file || !handleValidateImageFile(file)) return;
     
     const dataUrl = await fileToDataUrl(file);
     setBannerImageSrc(dataUrl);
@@ -437,12 +435,15 @@ const AdminGroups = () => {
     setIsUploadingBanner(true);
 
     try {
+      // Comprimir imagem antes do upload
+      const compressedBlob = await compressImage(croppedBlob, 1200, 0.85);
+      
       const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
       const filePath = `banners/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('travel-images')
-        .upload(filePath, croppedBlob, {
+        .upload(filePath, compressedBlob, {
           contentType: 'image/jpeg',
         });
 
@@ -463,45 +464,94 @@ const AdminGroups = () => {
     }
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      toast.error('Por favor, selecione apenas arquivos de imagem');
-      return;
+  // Handlers para galeria de múltiplas imagens
+  const handleGalleryFilesSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    
+    const validFiles: Array<{ file: File; dataUrl: string; caption: string }> = [];
+    
+    for (const file of files) {
+      if (handleValidateImageFile(file)) {
+        const dataUrl = await fileToDataUrl(file);
+        validFiles.push({ file, dataUrl, caption: "" });
+      }
     }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('A imagem deve ter no máximo 5MB');
-      return;
+    
+    if (validFiles.length > 0) {
+      setGalleryPendingImages(validFiles);
+      setGalleryCropOpen(true);
     }
+    
+    e.target.value = '';
+  };
 
-    setIsUploadingImage(true);
+  const handleGalleryDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setGalleryDragActive(false);
+    
+    const files = Array.from(e.dataTransfer.files || []);
+    if (files.length === 0) return;
+    
+    const validFiles: Array<{ file: File; dataUrl: string; caption: string }> = [];
+    
+    for (const file of files) {
+      if (handleValidateImageFile(file)) {
+        const dataUrl = await fileToDataUrl(file);
+        validFiles.push({ file, dataUrl, caption: "" });
+      }
+    }
+    
+    if (validFiles.length > 0) {
+      setGalleryPendingImages(validFiles);
+      setGalleryCropOpen(true);
+    }
+  };
 
+  const handleGalleryCropComplete = async (croppedImages: Array<{ blob: Blob; caption: string }>) => {
+    setIsUploadingGallery(true);
+    
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
-      const filePath = `gallery/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('travel-images')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('travel-images')
-        .getPublicUrl(filePath);
-
-      setNewGalleryImage({ ...newGalleryImage, url: publicUrl });
-      toast.success('Imagem carregada com sucesso!');
+      const newImages: Array<{ url: string; caption: string; id: string }> = [];
+      
+      for (const { blob, caption } of croppedImages) {
+        // Comprimir imagem antes do upload
+        const compressedBlob = await compressImage(blob, 1200, 0.85);
+        
+        const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
+        const filePath = `gallery/${fileName}`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from('travel-images')
+          .upload(filePath, compressedBlob, {
+            contentType: 'image/jpeg',
+          });
+        
+        if (uploadError) throw uploadError;
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('travel-images')
+          .getPublicUrl(filePath);
+        
+        newImages.push({
+          url: publicUrl,
+          caption: caption,
+          id: `img-${Date.now()}-${Math.random().toString(36).substring(2)}`
+        });
+      }
+      
+      setFormData({
+        ...formData,
+        gallery_images: [...formData.gallery_images, ...newImages]
+      });
+      
+      toast.success(`${newImages.length} imagem(ns) carregada(s) com sucesso!`);
     } catch (error) {
       console.error('Erro ao fazer upload:', error);
-      toast.error('Erro ao fazer upload da imagem');
+      toast.error('Erro ao fazer upload das imagens');
     } finally {
-      setIsUploadingImage(false);
-      e.target.value = '';
+      setIsUploadingGallery(false);
+      setGalleryPendingImages([]);
     }
   };
 
@@ -1322,36 +1372,54 @@ const AdminGroups = () => {
                       <div>
                         <Label>Imagens da Galeria</Label>
                         
-                        {/* Upload de Arquivo */}
+                        {/* Área de drop para múltiplas imagens */}
                         <div className="mb-4">
-                          <Label htmlFor="image-upload" className="cursor-pointer">
-                            <div className="border-2 border-dashed rounded-lg p-6 text-center hover:border-primary transition-colors">
-                              {isUploadingImage ? (
-                                <div className="flex items-center justify-center gap-2">
-                                  <Loader2 className="h-6 w-6 animate-spin" />
-                                  <span>Enviando imagem...</span>
-                                </div>
+                          <div
+                            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                              galleryDragActive 
+                                ? "border-primary bg-primary/10" 
+                                : "border-muted-foreground/30 hover:border-primary/50"
+                            }`}
+                            onDragOver={(e) => { e.preventDefault(); setGalleryDragActive(true); }}
+                            onDragLeave={() => setGalleryDragActive(false)}
+                            onDrop={handleGalleryDrop}
+                          >
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={handleGalleryFilesSelect}
+                              className="hidden"
+                              id="gallery-images-upload"
+                            />
+                            <div className="flex flex-col items-center gap-2">
+                              {isUploadingGallery ? (
+                                <>
+                                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Enviando imagens...</p>
+                                </>
                               ) : (
-                                <div className="flex flex-col items-center gap-2">
-                                  <Upload className="h-8 w-8 text-muted-foreground" />
-                                  <span className="text-sm text-muted-foreground">
-                                    Clique para fazer upload de uma imagem
-                                  </span>
-                                  <span className="text-xs text-muted-foreground">
-                                    PNG, JPG ou WEBP (máx. 5MB)
-                                  </span>
-                                </div>
+                                <>
+                                  <Images className="h-8 w-8 text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">
+                                    Arraste várias imagens aqui ou
+                                  </p>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => document.getElementById('gallery-images-upload')?.click()}
+                                  >
+                                    <Crop className="h-4 w-4 mr-2" />
+                                    Selecione arquivos
+                                  </Button>
+                                  <p className="text-xs text-muted-foreground">
+                                    Dimensões recomendadas: 1200x900px (4:3) • Máx. 10MB por imagem
+                                  </p>
+                                </>
                               )}
                             </div>
-                          </Label>
-                          <Input
-                            id="image-upload"
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={handleImageUpload}
-                            disabled={isUploadingImage}
-                          />
+                          </div>
                         </div>
 
                         {/* Ou adicionar por URL */}
@@ -1383,6 +1451,18 @@ const AdminGroups = () => {
                             }} className="w-full">Adicionar Imagem</Button>
                           </div>
                         </div>
+
+                        {/* Contador de imagens */}
+                        {formData.gallery_images.length > 0 && (
+                          <div className="mb-2 flex items-center justify-between">
+                            <Label className="text-sm text-muted-foreground">
+                              {formData.gallery_images.length} imagem(ns) na galeria
+                            </Label>
+                            <span className="text-xs text-muted-foreground">
+                              Arraste para reordenar
+                            </span>
+                          </div>
+                        )}
 
                         {/* Grid de imagens com drag and drop */}
                         <DndContext
@@ -1616,6 +1696,17 @@ const AdminGroups = () => {
           targetHeight={180}
           onCropComplete={handleBannerCropComplete}
           title="Recortar Banner de Serviços"
+        />
+
+        {/* Dialog de Crop da Galeria */}
+        <GalleryCropDialog
+          open={galleryCropOpen}
+          onOpenChange={setGalleryCropOpen}
+          images={galleryPendingImages}
+          onComplete={handleGalleryCropComplete}
+          aspectRatio={4 / 3}
+          targetWidth={1200}
+          targetHeight={900}
         />
       </main>
     </div>
