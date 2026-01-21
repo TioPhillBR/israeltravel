@@ -378,24 +378,11 @@ const GroupDetails = () => {
 
           <div className="flex gap-4 mt-12">
             <Button size="lg" className="hero-gradient" onClick={() => {
-            const element = document.getElementById("contato");
-            if (element) {
-              window.scrollTo({
-                top: document.body.scrollHeight,
-                behavior: "smooth"
-              });
-            } else {
-              navigate("/#contato");
-            }
-          }}>
+              const whatsappNumber = "5511990063468";
+              const message = encodeURIComponent(`Olá! Gostaria de mais informações sobre ${group.title}`);
+              window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+            }}>
               Quero Participar
-            </Button>
-            <Button size="lg" variant="outline" onClick={() => {
-            const whatsappNumber = "5511990063468";
-            const message = encodeURIComponent(`Olá! Gostaria de mais informações sobre ${group.title}`);
-            window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
-          }}>
-              Falar no WhatsApp
             </Button>
           </div>
         </div>
