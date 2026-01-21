@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, CreditCard, FileText, Image as ImageIcon, Banknote, QrCode } from "lucide-react";
+import whatsappLogo from "@/assets/whatsapp-logo.png";
 const GroupDetails = () => {
   const {
     id
@@ -39,6 +40,24 @@ const GroupDetails = () => {
       return data;
     }
   });
+
+  // Buscar contagem de participantes ativos
+  const { data: participantsCount } = useQuery({
+    queryKey: ["group-participants-count", id],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("group_participants")
+        .select("*", { count: "exact", head: true })
+        .eq("group_id", id)
+        .eq("status", "ativo");
+      if (error) throw error;
+      return count || 0;
+    }
+  });
+
+  const vagasRestantes = group?.max_participants 
+    ? Math.max(0, group.max_participants - (participantsCount || 0))
+    : null;
   if (isLoading) {
     return <div className="min-h-screen bg-background">
         <Navbar />
@@ -388,12 +407,29 @@ const GroupDetails = () => {
             </div>
           </div>
 
-          <div className="flex gap-4 mt-12">
+          {/* Vagas Restantes */}
+          {vagasRestantes !== null && (
+            <div className="mb-6">
+              <Badge 
+                variant={vagasRestantes > 0 ? "default" : "secondary"}
+                className={`text-base px-4 py-2 ${vagasRestantes > 0 ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"}`}
+              >
+                <Users className="h-4 w-4 mr-2" />
+                {vagasRestantes > 0 
+                  ? `${vagasRestantes} vaga${vagasRestantes !== 1 ? 's' : ''} restante${vagasRestantes !== 1 ? 's' : ''}`
+                  : "Vagas esgotadas"
+                }
+              </Badge>
+            </div>
+          )}
+
+          <div className="flex gap-4">
             <Button size="lg" className="hero-gradient" onClick={() => {
               const whatsappNumber = companyInfo?.whatsapp?.replace(/\D/g, "") || "5511990063468";
               const message = encodeURIComponent(`Olá! Gostaria de mais informações sobre ${group.title}`);
               window.open(`https://wa.me/55${whatsappNumber}?text=${message}`, "_blank");
             }}>
+              <img src={whatsappLogo} alt="" className="h-6 w-6 mr-2" />
               Quero Participar
             </Button>
           </div>
