@@ -31,6 +31,18 @@ export function SortableScheduleItem({
     transition,
   };
 
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onEdit();
+  };
+
+  const handleRemoveClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onRemove();
+  };
+
   return (
     <div 
       ref={setNodeRef} 
@@ -60,7 +72,7 @@ export function SortableScheduleItem({
             variant="ghost"
             size="sm"
             className="h-8 w-8 p-0"
-            onClick={onEdit}
+            onClick={handleEditClick}
           >
             <Pencil className="h-4 w-4 text-primary" />
           </Button>
@@ -69,7 +81,7 @@ export function SortableScheduleItem({
             variant="ghost"
             size="sm"
             className="h-8 w-8 p-0"
-            onClick={onRemove}
+            onClick={handleRemoveClick}
           >
             <Trash2 className="h-4 w-4 text-destructive" />
           </Button>
