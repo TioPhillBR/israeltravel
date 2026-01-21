@@ -27,6 +27,18 @@ const GroupDetails = () => {
       return data;
     }
   });
+
+  const { data: companyInfo } = useQuery({
+    queryKey: ["company-info"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_info")
+        .select("whatsapp")
+        .single();
+      if (error) throw error;
+      return data;
+    }
+  });
   if (isLoading) {
     return <div className="min-h-screen bg-background">
         <Navbar />
@@ -378,9 +390,9 @@ const GroupDetails = () => {
 
           <div className="flex gap-4 mt-12">
             <Button size="lg" className="hero-gradient" onClick={() => {
-              const whatsappNumber = "5511990063468";
+              const whatsappNumber = companyInfo?.whatsapp?.replace(/\D/g, "") || "5511990063468";
               const message = encodeURIComponent(`Olá! Gostaria de mais informações sobre ${group.title}`);
-              window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+              window.open(`https://wa.me/55${whatsappNumber}?text=${message}`, "_blank");
             }}>
               Quero Participar
             </Button>
