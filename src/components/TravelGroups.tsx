@@ -94,7 +94,7 @@ export const TravelGroups = () => {
           {paginatedGroups?.map((group, index) => (
             <Card 
               key={group.id} 
-              className="overflow-hidden hover:shadow-large transition-smooth animate-fade-in group"
+              className="overflow-hidden hover:shadow-large transition-smooth animate-fade-in group flex flex-col h-full"
               style={{ animationDelay: `${index * 100}ms` }}
             >
               {group.image_url && (
@@ -106,7 +106,7 @@ export const TravelGroups = () => {
                   />
                 </div>
               )}
-              <CardHeader>
+              <CardHeader className="flex-grow">
                 <div className="flex items-center justify-between mb-2">
                   <Badge variant={group.status === "open" ? "default" : "secondary"}>
                     {group.status === "open" ? "Vagas Abertas" : "Esgotado"}
@@ -123,7 +123,7 @@ export const TravelGroups = () => {
                   </CardDescription>
                 )}
               </CardHeader>
-              <CardContent>
+              <CardContent className="mt-auto">
                 {group.price && (
                   <p className="text-2xl font-bold text-primary mb-4">
                     R$ {group.price.toLocaleString("pt-BR")}
