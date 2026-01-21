@@ -570,6 +570,7 @@ export type Database = {
           itinerary: string | null
           max_participants: number | null
           not_included_items: Json | null
+          payment_methods: Json | null
           price: number | null
           services_banner_url: string | null
           status: string
@@ -596,6 +597,7 @@ export type Database = {
           itinerary?: string | null
           max_participants?: number | null
           not_included_items?: Json | null
+          payment_methods?: Json | null
           price?: number | null
           services_banner_url?: string | null
           status?: string
@@ -622,6 +624,7 @@ export type Database = {
           itinerary?: string | null
           max_participants?: number | null
           not_included_items?: Json | null
+          payment_methods?: Json | null
           price?: number | null
           services_banner_url?: string | null
           status?: string

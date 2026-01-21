@@ -36,6 +36,12 @@ const AdminGroups = () => {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const defaultPaymentMethods = [
+    { method: "pix", label: "PIX", discount_percentage: 0, enabled: true },
+    { method: "boleto", label: "Boleto Bancário", discount_percentage: 0, enabled: true },
+    { method: "cartao", label: "Cartão de Crédito", discount_percentage: 0, enabled: true },
+  ];
+
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -57,6 +63,7 @@ const AdminGroups = () => {
     installment_entry_percentage: 0,
     installment_entry_value: 0,
     installment_notes: "",
+    payment_methods: defaultPaymentMethods as Array<{ method: string; label: string; discount_percentage: number; enabled: boolean }>,
   });
 
   const [newInstallment, setNewInstallment] = useState({ parcelas: "", valor: "" });
@@ -196,6 +203,7 @@ const AdminGroups = () => {
       installment_entry_percentage: 0,
       installment_entry_value: 0,
       installment_notes: "",
+      payment_methods: defaultPaymentMethods,
     });
     setEditingId(null);
     setEditingScheduleIndex(null);
@@ -231,6 +239,7 @@ const AdminGroups = () => {
       installment_entry_percentage: group.installment_entry_percentage || 0,
       installment_entry_value: group.installment_entry_value || 0,
       installment_notes: group.installment_notes || "",
+      payment_methods: group.payment_methods || defaultPaymentMethods,
     });
     setEditingId(group.id);
     setEditingScheduleIndex(null);
@@ -239,6 +248,13 @@ const AdminGroups = () => {
     setNewSchedule({ day: maxDay + 1, title: "", description: "" });
     setNewInstallment({ parcelas: "", valor: "" });
     setIsDialogOpen(true);
+  };
+
+  // Função para atualizar forma de pagamento
+  const updatePaymentMethod = (index: number, field: string, value: any) => {
+    const updated = [...formData.payment_methods];
+    updated[index] = { ...updated[index], [field]: value };
+    setFormData({ ...formData, payment_methods: updated });
   };
 
   // Funções para gerenciar opções de parcelamento
@@ -673,6 +689,47 @@ const AdminGroups = () => {
                             onChange={(e) => setFormData({ ...formData, installment_notes: e.target.value })}
                             rows={2}
                           />
+                        </div>
+                      </div>
+
+                      {/* Formas de Pagamento */}
+                      <div className="space-y-4 border rounded-lg p-4 bg-secondary/20">
+                        <Label className="text-base font-semibold">Formas de Pagamento</Label>
+                        <p className="text-xs text-muted-foreground">Configure as formas de pagamento e seus descontos</p>
+                        
+                        <div className="space-y-3">
+                          {formData.payment_methods.map((pm, index) => (
+                            <div key={pm.method} className="flex items-center gap-4 p-3 bg-background rounded-md border">
+                              <Switch
+                                checked={pm.enabled}
+                                onCheckedChange={(checked) => updatePaymentMethod(index, "enabled", checked)}
+                              />
+                              <div className="flex-1">
+                                <Input
+                                  value={pm.label}
+                                  onChange={(e) => updatePaymentMethod(index, "label", e.target.value)}
+                                  className="font-medium"
+                                />
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Label className="text-xs whitespace-nowrap">Desconto %</Label>
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="1"
+                                  className="w-20"
+                                  value={pm.discount_percentage}
+                                  onChange={(e) => updatePaymentMethod(index, "discount_percentage", parseFloat(e.target.value) || 0)}
+                                />
+                              </div>
+                              {pm.discount_percentage > 0 && formData.price && (
+                                <span className="text-xs text-green-600 whitespace-nowrap">
+                                  R$ {((parseFloat(formData.price) * (1 - pm.discount_percentage / 100))).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                                </span>
+                              )}
+                            </div>
+                          ))}
                         </div>
                       </div>
 
