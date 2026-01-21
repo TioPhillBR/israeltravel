@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -64,7 +64,32 @@ const AdminGroups = () => {
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
   const [scheduleToRemove, setScheduleToRemove] = useState<number | null>(null);
+  const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   const scheduleFormRef = useRef<HTMLDivElement>(null);
+
+  // Função para salvar cronograma diretamente no banco
+  const saveScheduleToDatabase = useCallback(async (schedule: typeof formData.daily_schedule) => {
+    if (!editingId) return false;
+    
+    setIsSavingSchedule(true);
+    try {
+      const { error } = await (supabase as any)
+        .from("travel_groups")
+        .update({ daily_schedule: schedule })
+        .eq("id", editingId);
+        
+      if (error) throw error;
+      
+      queryClient.invalidateQueries({ queryKey: ["admin-groups"] });
+      return true;
+    } catch (error) {
+      console.error("Erro ao salvar cronograma:", error);
+      toast.error("Erro ao salvar cronograma no banco de dados");
+      return false;
+    } finally {
+      setIsSavingSchedule(false);
+    }
+  }, [editingId, queryClient]);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -643,47 +668,68 @@ const AdminGroups = () => {
                             />
                           </div>
                           <div className="flex gap-2">
-                            <Button type="button" onClick={() => {
-                              // Validação robusta
-                              if (!newSchedule.title.trim()) {
-                                toast.error("Preencha o título do dia");
-                                return;
-                              }
-                              if (!newSchedule.day || isNaN(newSchedule.day) || newSchedule.day <= 0) {
-                                toast.error("Informe um número de dia válido (maior que 0)");
-                                return;
-                              }
+                            <Button 
+                              type="button" 
+                              disabled={isSavingSchedule}
+                              onClick={async () => {
+                                // Validação robusta
+                                if (!newSchedule.title.trim()) {
+                                  toast.error("Preencha o título do dia");
+                                  return;
+                                }
+                                if (!newSchedule.day || isNaN(newSchedule.day) || newSchedule.day <= 0) {
+                                  toast.error("Informe um número de dia válido (maior que 0)");
+                                  return;
+                                }
 
-                              if (editingScheduleIndex !== null) {
-                                // Editar dia existente
-                                const updatedSchedule = [...formData.daily_schedule];
-                                updatedSchedule[editingScheduleIndex] = { ...newSchedule };
-                                const sortedSchedule = updatedSchedule.sort((a, b) => a.day - b.day);
-                                setFormData({ 
-                                  ...formData, 
-                                  daily_schedule: sortedSchedule
-                                });
-                                setEditingScheduleIndex(null);
-                                toast.success("Dia atualizado com sucesso!");
-                              } else {
-                                // Adicionar novo dia
-                                const sortedSchedule = [...formData.daily_schedule, { ...newSchedule }].sort((a, b) => a.day - b.day);
-                                setFormData({ 
-                                  ...formData, 
-                                  daily_schedule: sortedSchedule
-                                });
-                                toast.success("Dia adicionado com sucesso!");
-                              }
-                              // Calcular próximo dia corretamente
-                              const maxDay = [...formData.daily_schedule, newSchedule].reduce((max, s) => Math.max(max, s.day || 0), 0);
-                              setNewSchedule({ day: maxDay + 1, title: "", description: "" });
-                            }}>
-                              {editingScheduleIndex !== null ? "Salvar Alterações" : "Adicionar Dia"}
+                                let newScheduleData: typeof formData.daily_schedule;
+
+                                if (editingScheduleIndex !== null) {
+                                  // Editar dia existente
+                                  const updatedSchedule = [...formData.daily_schedule];
+                                  updatedSchedule[editingScheduleIndex] = { ...newSchedule };
+                                  newScheduleData = updatedSchedule.sort((a, b) => a.day - b.day);
+                                } else {
+                                  // Adicionar novo dia
+                                  newScheduleData = [...formData.daily_schedule, { ...newSchedule }].sort((a, b) => a.day - b.day);
+                                }
+
+                                // Salvar no banco de dados
+                                const saved = await saveScheduleToDatabase(newScheduleData);
+                                
+                                if (saved) {
+                                  setFormData({ 
+                                    ...formData, 
+                                    daily_schedule: newScheduleData
+                                  });
+                                  
+                                  if (editingScheduleIndex !== null) {
+                                    setEditingScheduleIndex(null);
+                                    toast.success("Dia atualizado e salvo no banco!");
+                                  } else {
+                                    toast.success("Dia adicionado e salvo no banco!");
+                                  }
+                                  
+                                  // Calcular próximo dia corretamente
+                                  const maxDay = newScheduleData.reduce((max, s) => Math.max(max, s.day || 0), 0);
+                                  setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                                }
+                              }}
+                            >
+                              {isSavingSchedule ? (
+                                <>
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  Salvando...
+                                </>
+                              ) : (
+                                editingScheduleIndex !== null ? "Salvar Alterações" : "Adicionar Dia"
+                              )}
                             </Button>
                             {editingScheduleIndex !== null && (
                               <Button 
                                 type="button" 
                                 variant="outline" 
+                                disabled={isSavingSchedule}
                                 onClick={() => {
                                   setEditingScheduleIndex(null);
                                   const maxDay = formData.daily_schedule.reduce((max, s) => Math.max(max, s.day || 0), 0);
@@ -710,18 +756,27 @@ const AdminGroups = () => {
                         <DndContext
                           sensors={sensors}
                           collisionDetection={closestCenter}
-                          onDragEnd={(event: DragEndEvent) => {
+                          onDragEnd={async (event: DragEndEvent) => {
                             const { active, over } = event;
                             if (over && active.id !== over.id) {
                               const oldIndex = formData.daily_schedule.findIndex((_, idx) => `schedule-${idx}` === active.id);
                               const newIndex = formData.daily_schedule.findIndex((_, idx) => `schedule-${idx}` === over.id);
                               const reorderedSchedule = arrayMove(formData.daily_schedule, oldIndex, newIndex);
+                              
+                              // Atualizar estado local imediatamente
                               setFormData({ ...formData, daily_schedule: reorderedSchedule });
+                              
                               // Reset editing if reordering
                               if (editingScheduleIndex !== null) {
                                 setEditingScheduleIndex(null);
                                 const maxDay = reorderedSchedule.reduce((max, s) => Math.max(max, s.day || 0), 0);
                                 setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                              }
+                              
+                              // Salvar reordenação no banco
+                              const saved = await saveScheduleToDatabase(reorderedSchedule);
+                              if (saved) {
+                                toast.success("Ordem do cronograma salva!");
                               }
                             }
                           }}
@@ -1009,15 +1064,22 @@ const AdminGroups = () => {
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                onClick={() => {
+                onClick={async () => {
                   if (scheduleToRemove !== null) {
-                    if (editingScheduleIndex === scheduleToRemove) {
-                      setEditingScheduleIndex(null);
-                      const maxDay = formData.daily_schedule.filter((_, i) => i !== scheduleToRemove).reduce((max, s) => Math.max(max, s.day || 0), 0);
-                      setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                    const newScheduleData = formData.daily_schedule.filter((_, i) => i !== scheduleToRemove);
+                    
+                    // Salvar no banco de dados
+                    const saved = await saveScheduleToDatabase(newScheduleData);
+                    
+                    if (saved) {
+                      if (editingScheduleIndex === scheduleToRemove) {
+                        setEditingScheduleIndex(null);
+                        const maxDay = newScheduleData.reduce((max, s) => Math.max(max, s.day || 0), 0);
+                        setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                      }
+                      setFormData({ ...formData, daily_schedule: newScheduleData });
+                      toast.success("Dia removido e salvo no banco!");
                     }
-                    setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== scheduleToRemove) });
-                    toast.success("Dia removido do cronograma");
                     setScheduleToRemove(null);
                   }
                 }}
