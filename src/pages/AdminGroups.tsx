@@ -88,6 +88,12 @@ const AdminGroups = () => {
   // Estados para crop do banner
   const [bannerCropOpen, setBannerCropOpen] = useState(false);
   const [bannerImageSrc, setBannerImageSrc] = useState("");
+  const [bannerDragActive, setBannerDragActive] = useState(false);
+  
+  // Estados para crop da imagem principal
+  const [mainImageCropOpen, setMainImageCropOpen] = useState(false);
+  const [mainImageSrc, setMainImageSrc] = useState("");
+  const [mainImageDragActive, setMainImageDragActive] = useState(false);
 
   // Função para salvar cronograma diretamente no banco
   const saveScheduleToDatabase = useCallback(async (schedule: typeof formData.daily_schedule) => {
@@ -328,30 +334,64 @@ const AdminGroups = () => {
     }
   };
 
-  const handleMainImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  // Validação comum de arquivo de imagem
+  const validateImageFile = (file: File): boolean => {
     if (!file.type.startsWith('image/')) {
       toast.error('Por favor, selecione apenas arquivos de imagem');
-      return;
+      return false;
     }
-
     if (file.size > 5 * 1024 * 1024) {
       toast.error('A imagem deve ter no máximo 5MB');
-      return;
+      return false;
     }
+    return true;
+  };
 
+  // Converter arquivo para Data URL
+  const fileToDataUrl = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Handlers para imagem principal
+  const handleMainImageFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !validateImageFile(file)) return;
+    
+    const dataUrl = await fileToDataUrl(file);
+    setMainImageSrc(dataUrl);
+    setMainImageCropOpen(true);
+    e.target.value = '';
+  };
+
+  const handleMainImageDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setMainImageDragActive(false);
+    
+    const file = e.dataTransfer.files?.[0];
+    if (!file || !validateImageFile(file)) return;
+    
+    const dataUrl = await fileToDataUrl(file);
+    setMainImageSrc(dataUrl);
+    setMainImageCropOpen(true);
+  };
+
+  const handleMainImageCropComplete = async (croppedBlob: Blob) => {
     setIsUploadingMainImage(true);
 
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
       const filePath = `group-main/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('travel-images')
-        .upload(filePath, file);
+        .upload(filePath, croppedBlob, {
+          contentType: 'image/jpeg',
+        });
 
       if (uploadError) throw uploadError;
 
@@ -366,32 +406,31 @@ const AdminGroups = () => {
       toast.error('Erro ao fazer upload da imagem');
     } finally {
       setIsUploadingMainImage(false);
-      e.target.value = '';
+      setMainImageSrc("");
     }
   };
 
-  const handleBannerFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handlers para banner
+  const handleBannerFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !validateImageFile(file)) return;
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Por favor, selecione apenas arquivos de imagem');
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('A imagem deve ter no máximo 5MB');
-      return;
-    }
-
-    // Converter arquivo para URL e abrir dialog de crop
-    const reader = new FileReader();
-    reader.onload = () => {
-      setBannerImageSrc(reader.result as string);
-      setBannerCropOpen(true);
-    };
-    reader.readAsDataURL(file);
+    const dataUrl = await fileToDataUrl(file);
+    setBannerImageSrc(dataUrl);
+    setBannerCropOpen(true);
     e.target.value = '';
+  };
+
+  const handleBannerDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setBannerDragActive(false);
+    
+    const file = e.dataTransfer.files?.[0];
+    if (!file || !validateImageFile(file)) return;
+    
+    const dataUrl = await fileToDataUrl(file);
+    setBannerImageSrc(dataUrl);
+    setBannerCropOpen(true);
   };
 
   const handleBannerCropComplete = async (croppedBlob: Blob) => {
@@ -531,33 +570,50 @@ const AdminGroups = () => {
                             value={formData.image_url}
                             onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
                           />
-                          <div className="flex gap-2">
+                          {/* Área de Drop para imagem principal */}
+                          <div
+                            className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
+                              mainImageDragActive 
+                                ? "border-primary bg-primary/10" 
+                                : "border-muted-foreground/30 hover:border-primary/50"
+                            }`}
+                            onDragOver={(e) => { e.preventDefault(); setMainImageDragActive(true); }}
+                            onDragLeave={() => setMainImageDragActive(false)}
+                            onDrop={handleMainImageDrop}
+                          >
                             <input
                               type="file"
                               accept="image/*"
-                              onChange={handleMainImageUpload}
+                              onChange={handleMainImageFileSelect}
                               className="hidden"
                               id="main-image-upload"
                             />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => document.getElementById('main-image-upload')?.click()}
-                              disabled={isUploadingMainImage}
-                              className="w-full"
-                            >
+                            <div className="flex flex-col items-center gap-2">
                               {isUploadingMainImage ? (
                                 <>
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                  Enviando...
+                                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Enviando...</p>
                                 </>
                               ) : (
                                 <>
-                                  <Upload className="mr-2 h-4 w-4" />
-                                  Carregar Imagem
+                                  <Crop className="h-8 w-8 text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">
+                                    Arraste uma imagem aqui ou
+                                  </p>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => document.getElementById('main-image-upload')?.click()}
+                                  >
+                                    Selecione um arquivo
+                                  </Button>
+                                  <p className="text-xs text-muted-foreground">
+                                    Dimensões recomendadas: 1920x1080px (16:9)
+                                  </p>
                                 </>
                               )}
-                            </Button>
+                            </div>
                           </div>
                           {formData.image_url && (
                             <div className="relative aspect-video rounded-lg overflow-hidden border">
@@ -566,6 +622,15 @@ const AdminGroups = () => {
                                 alt="Preview"
                                 className="w-full h-full object-cover"
                               />
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                className="absolute top-2 right-2 h-6 w-6"
+                                onClick={() => setFormData({ ...formData, image_url: "" })}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
                             </div>
                           )}
                         </div>
@@ -579,7 +644,17 @@ const AdminGroups = () => {
                             value={formData.services_banner_url}
                             onChange={(e) => setFormData({ ...formData, services_banner_url: e.target.value })}
                           />
-                          <div className="flex gap-2">
+                          {/* Área de Drop para banner */}
+                          <div
+                            className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
+                              bannerDragActive 
+                                ? "border-primary bg-primary/10" 
+                                : "border-muted-foreground/30 hover:border-primary/50"
+                            }`}
+                            onDragOver={(e) => { e.preventDefault(); setBannerDragActive(true); }}
+                            onDragLeave={() => setBannerDragActive(false)}
+                            onDrop={handleBannerDrop}
+                          >
                             <input
                               type="file"
                               accept="image/*"
@@ -587,29 +662,33 @@ const AdminGroups = () => {
                               className="hidden"
                               id="banner-upload"
                             />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => document.getElementById('banner-upload')?.click()}
-                              disabled={isUploadingBanner}
-                              className="w-full"
-                            >
+                            <div className="flex flex-col items-center gap-2">
                               {isUploadingBanner ? (
                                 <>
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                  Enviando...
+                                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Enviando...</p>
                                 </>
                               ) : (
                                 <>
-                                  <Crop className="mr-2 h-4 w-4" />
-                                  Carregar e Recortar Banner
+                                  <Crop className="h-8 w-8 text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">
+                                    Arraste uma imagem aqui ou
+                                  </p>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => document.getElementById('banner-upload')?.click()}
+                                  >
+                                    Selecione um arquivo
+                                  </Button>
+                                  <p className="text-xs text-muted-foreground">
+                                    Dimensões: 1200x180px (banner horizontal)
+                                  </p>
                                 </>
                               )}
-                            </Button>
+                            </div>
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            Imagem horizontal (recomendado: 1200x180px) com os serviços incluídos na viagem
-                          </p>
                           {formData.services_banner_url && (
                             <div className="relative rounded-lg overflow-hidden border" style={{ maxHeight: '180px' }}>
                               <img
@@ -1514,6 +1593,18 @@ const AdminGroups = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Dialog de Crop da Imagem Principal */}
+        <ImageCropDialog
+          open={mainImageCropOpen}
+          onOpenChange={setMainImageCropOpen}
+          imageSrc={mainImageSrc}
+          aspectRatio={16 / 9}
+          targetWidth={1920}
+          targetHeight={1080}
+          onCropComplete={handleMainImageCropComplete}
+          title="Recortar Imagem Principal"
+        />
 
         {/* Dialog de Crop do Banner */}
         <ImageCropDialog
