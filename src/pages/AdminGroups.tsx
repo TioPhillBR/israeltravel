@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2, GripVertical } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, X, Upload, Loader2, GripVertical, Crop } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ReactQuill from "react-quill";
@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import { SortableGalleryItem } from "@/components/SortableGalleryItem";
 import { SortableScheduleItem } from "@/components/SortableScheduleItem";
 import { SortablePaymentMethodItem } from "@/components/SortablePaymentMethodItem";
+import { ImageCropDialog } from "@/components/ImageCropDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -83,6 +84,10 @@ const AdminGroups = () => {
   const [scheduleToRemove, setScheduleToRemove] = useState<number | null>(null);
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
   const scheduleFormRef = useRef<HTMLDivElement>(null);
+  
+  // Estados para crop do banner
+  const [bannerCropOpen, setBannerCropOpen] = useState(false);
+  const [bannerImageSrc, setBannerImageSrc] = useState("");
 
   // Função para salvar cronograma diretamente no banco
   const saveScheduleToDatabase = useCallback(async (schedule: typeof formData.daily_schedule) => {
@@ -365,7 +370,7 @@ const AdminGroups = () => {
     }
   };
 
-  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -379,16 +384,28 @@ const AdminGroups = () => {
       return;
     }
 
+    // Converter arquivo para URL e abrir dialog de crop
+    const reader = new FileReader();
+    reader.onload = () => {
+      setBannerImageSrc(reader.result as string);
+      setBannerCropOpen(true);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleBannerCropComplete = async (croppedBlob: Blob) => {
     setIsUploadingBanner(true);
 
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
       const filePath = `banners/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('travel-images')
-        .upload(filePath, file);
+        .upload(filePath, croppedBlob, {
+          contentType: 'image/jpeg',
+        });
 
       if (uploadError) throw uploadError;
 
@@ -403,7 +420,7 @@ const AdminGroups = () => {
       toast.error('Erro ao fazer upload do banner');
     } finally {
       setIsUploadingBanner(false);
-      e.target.value = '';
+      setBannerImageSrc("");
     }
   };
 
@@ -566,7 +583,7 @@ const AdminGroups = () => {
                             <input
                               type="file"
                               accept="image/*"
-                              onChange={handleBannerUpload}
+                              onChange={handleBannerFileSelect}
                               className="hidden"
                               id="banner-upload"
                             />
@@ -584,8 +601,8 @@ const AdminGroups = () => {
                                 </>
                               ) : (
                                 <>
-                                  <Upload className="mr-2 h-4 w-4" />
-                                  Carregar Banner
+                                  <Crop className="mr-2 h-4 w-4" />
+                                  Carregar e Recortar Banner
                                 </>
                               )}
                             </Button>
@@ -1497,6 +1514,18 @@ const AdminGroups = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Dialog de Crop do Banner */}
+        <ImageCropDialog
+          open={bannerCropOpen}
+          onOpenChange={setBannerCropOpen}
+          imageSrc={bannerImageSrc}
+          aspectRatio={1200 / 180}
+          targetWidth={1200}
+          targetHeight={180}
+          onCropComplete={handleBannerCropComplete}
+          title="Recortar Banner de Serviços"
+        />
       </main>
     </div>
   );
