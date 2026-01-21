@@ -228,22 +228,6 @@ const GroupDetails = () => {
 
           <Separator className="my-12" />
 
-          {/* Documentos e Requisitos */}
-          {group.documents_requirements && <div className="mb-12">
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                <FileText className="h-6 w-6" />
-                Documentos e Requisitos
-              </h2>
-              <Card>
-                <CardContent className="pt-6">
-                  <p className="text-muted-foreground whitespace-pre-line leading-relaxed">
-                    {group.documents_requirements}
-                  </p>
-                </CardContent>
-              </Card>
-            </div>}
-
-          <Separator className="my-12" />
 
           {/* Depoimentos de Participantes */}
           {group.testimonials && group.testimonials.length > 0 && <div className="mb-12">
