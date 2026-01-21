@@ -35,8 +35,20 @@ export const Navbar = () => {
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
-    element?.scrollIntoView({ behavior: "smooth" });
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     setIsMobileMenuOpen(false);
+  };
+
+  const navigateToSection = (path: string, sectionId?: string) => {
+    if (sectionId) {
+      window.location.href = `${path}#${sectionId}`;
+    } else {
+      window.location.href = path;
+    }
   };
 
   const shouldShowSolidBg = isScrolled || !isHomePage;
