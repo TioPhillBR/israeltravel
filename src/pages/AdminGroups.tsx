@@ -67,6 +67,7 @@ const AdminGroups = () => {
   });
 
   const [newInstallment, setNewInstallment] = useState({ parcelas: "", valor: "" });
+  const [newPaymentMethod, setNewPaymentMethod] = useState({ label: "", discount_percentage: 0 });
 
   const [newDestination, setNewDestination] = useState("");
   const [newIncluded, setNewIncluded] = useState("");
@@ -698,38 +699,107 @@ const AdminGroups = () => {
                         <p className="text-xs text-muted-foreground">Configure as formas de pagamento e seus descontos</p>
                         
                         <div className="space-y-3">
-                          {formData.payment_methods.map((pm, index) => (
-                            <div key={pm.method} className="flex items-center gap-4 p-3 bg-background rounded-md border">
-                              <Switch
-                                checked={pm.enabled}
-                                onCheckedChange={(checked) => updatePaymentMethod(index, "enabled", checked)}
+                          {formData.payment_methods.map((pm, index) => {
+                            const isDefault = ["pix", "boleto", "cartao"].includes(pm.method);
+                            return (
+                              <div key={pm.method} className="flex items-center gap-4 p-3 bg-background rounded-md border">
+                                <Switch
+                                  checked={pm.enabled}
+                                  onCheckedChange={(checked) => updatePaymentMethod(index, "enabled", checked)}
+                                />
+                                <div className="flex-1">
+                                  <Input
+                                    value={pm.label}
+                                    onChange={(e) => updatePaymentMethod(index, "label", e.target.value)}
+                                    className="font-medium"
+                                  />
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Label className="text-xs whitespace-nowrap">Desconto %</Label>
+                                  <Input
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="1"
+                                    className="w-20"
+                                    value={pm.discount_percentage}
+                                    onChange={(e) => updatePaymentMethod(index, "discount_percentage", parseFloat(e.target.value) || 0)}
+                                  />
+                                </div>
+                                {pm.discount_percentage > 0 && formData.price && (
+                                  <span className="text-xs text-green-600 whitespace-nowrap">
+                                    R$ {((parseFloat(formData.price) * (1 - pm.discount_percentage / 100))).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                                  </span>
+                                )}
+                                {!isDefault && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-destructive hover:text-destructive"
+                                    onClick={() => {
+                                      setFormData({
+                                        ...formData,
+                                        payment_methods: formData.payment_methods.filter((_, i) => i !== index)
+                                      });
+                                    }}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Adicionar nova forma de pagamento */}
+                        <div className="border-t pt-4 mt-4">
+                          <Label className="text-sm font-medium mb-2 block">Adicionar Nova Forma de Pagamento</Label>
+                          <div className="flex gap-2 items-end">
+                            <div className="flex-1">
+                              <Label className="text-xs text-muted-foreground">Nome</Label>
+                              <Input
+                                placeholder="Ex: Transferência Bancária"
+                                value={newPaymentMethod.label}
+                                onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, label: e.target.value })}
                               />
-                              <div className="flex-1">
-                                <Input
-                                  value={pm.label}
-                                  onChange={(e) => updatePaymentMethod(index, "label", e.target.value)}
-                                  className="font-medium"
-                                />
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Label className="text-xs whitespace-nowrap">Desconto %</Label>
-                                <Input
-                                  type="number"
-                                  min="0"
-                                  max="100"
-                                  step="1"
-                                  className="w-20"
-                                  value={pm.discount_percentage}
-                                  onChange={(e) => updatePaymentMethod(index, "discount_percentage", parseFloat(e.target.value) || 0)}
-                                />
-                              </div>
-                              {pm.discount_percentage > 0 && formData.price && (
-                                <span className="text-xs text-green-600 whitespace-nowrap">
-                                  R$ {((parseFloat(formData.price) * (1 - pm.discount_percentage / 100))).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                                </span>
-                              )}
                             </div>
-                          ))}
+                            <div className="w-24">
+                              <Label className="text-xs text-muted-foreground">Desconto %</Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                max="100"
+                                placeholder="0"
+                                value={newPaymentMethod.discount_percentage || ""}
+                                onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, discount_percentage: parseFloat(e.target.value) || 0 })}
+                              />
+                            </div>
+                            <Button
+                              type="button"
+                              disabled={!newPaymentMethod.label.trim()}
+                              onClick={() => {
+                                if (newPaymentMethod.label.trim()) {
+                                  const methodId = newPaymentMethod.label.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') + '_' + Date.now();
+                                  setFormData({
+                                    ...formData,
+                                    payment_methods: [
+                                      ...formData.payment_methods,
+                                      {
+                                        method: methodId,
+                                        label: newPaymentMethod.label.trim(),
+                                        discount_percentage: newPaymentMethod.discount_percentage,
+                                        enabled: true
+                                      }
+                                    ]
+                                  });
+                                  setNewPaymentMethod({ label: "", discount_percentage: 0 });
+                                }
+                              }}
+                            >
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
 
