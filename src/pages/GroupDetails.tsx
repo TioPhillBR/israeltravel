@@ -424,14 +424,21 @@ const GroupDetails = () => {
           )}
 
           <div className="flex gap-4">
-            <Button size="lg" className="hero-gradient" onClick={() => {
-              const whatsappNumber = companyInfo?.whatsapp?.replace(/\D/g, "") || "5511990063468";
-              const message = encodeURIComponent(`Olá! Gostaria de mais informações sobre ${group.title}`);
-              window.open(`https://wa.me/55${whatsappNumber}?text=${message}`, "_blank");
-            }}>
-              <img src={whatsappLogo} alt="" className="h-6 w-6 mr-2" />
-              Quero Participar
-            </Button>
+            {vagasRestantes === 0 ? (
+              <Button size="lg" disabled className="bg-muted text-muted-foreground cursor-not-allowed">
+                <X className="h-5 w-5 mr-2" />
+                Vagas Esgotadas
+              </Button>
+            ) : (
+              <Button size="lg" className="hero-gradient" onClick={() => {
+                const whatsappNumber = companyInfo?.whatsapp?.replace(/\D/g, "") || "5511990063468";
+                const message = encodeURIComponent(`Olá! Gostaria de mais informações sobre ${group.title}`);
+                window.open(`https://wa.me/55${whatsappNumber}?text=${message}`, "_blank");
+              }}>
+                <img src={whatsappLogo} alt="" className="h-6 w-6 mr-2" />
+                Quero Participar
+              </Button>
+            )}
           </div>
         </div>
       </main>
