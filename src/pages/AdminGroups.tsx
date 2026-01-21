@@ -137,6 +137,7 @@ const AdminGroups = () => {
       testimonials: [],
     });
     setEditingId(null);
+    setEditingScheduleIndex(null);
     setNewDestination("");
     setNewIncluded("");
     setNewNotIncluded("");
@@ -146,6 +147,7 @@ const AdminGroups = () => {
   };
 
   const handleEdit = (group: any) => {
+    const scheduleData = group.daily_schedule || [];
     setFormData({
       title: group.title,
       description: group.description || "",
@@ -157,12 +159,16 @@ const AdminGroups = () => {
       destinations: group.destinations || [],
       included_items: group.included_items || [],
       not_included_items: group.not_included_items || [],
-      daily_schedule: group.daily_schedule || [],
+      daily_schedule: scheduleData,
       documents_requirements: group.documents_requirements || "",
       gallery_images: group.gallery_images || [],
       testimonials: group.testimonials || [],
     });
     setEditingId(group.id);
+    setEditingScheduleIndex(null);
+    // Calcular próximo dia baseado nos dados existentes
+    const maxDay = scheduleData.reduce((max: number, s: any) => Math.max(max, s.day || 0), 0);
+    setNewSchedule({ day: maxDay + 1, title: "", description: "" });
     setIsDialogOpen(true);
   };
 
@@ -552,19 +558,33 @@ const AdminGroups = () => {
 
                     <TabsContent value="schedule" className="space-y-4 mt-4">
                       <div>
-                        <Label>{editingScheduleIndex !== null ? "Editar Dia do Cronograma" : "Adicionar Dia ao Cronograma"}</Label>
-                        <div className="space-y-2 mb-4 p-4 border rounded-lg">
-                          <Input
-                            type="number"
-                            placeholder="Dia"
-                            value={newSchedule.day}
-                            onChange={(e) => setNewSchedule({ ...newSchedule, day: parseInt(e.target.value) })}
-                          />
-                          <Input
-                            placeholder="Título do dia"
-                            value={newSchedule.title}
-                            onChange={(e) => setNewSchedule({ ...newSchedule, title: e.target.value })}
-                          />
+                        <Label>{editingScheduleIndex !== null ? "Editando Dia do Cronograma" : "Adicionar Dia ao Cronograma"}</Label>
+                        <div className={`space-y-2 mb-4 p-4 border rounded-lg ${editingScheduleIndex !== null ? 'border-primary bg-primary/5' : ''}`}>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label htmlFor="schedule-day">Número do Dia</Label>
+                              <Input
+                                id="schedule-day"
+                                type="number"
+                                min="1"
+                                placeholder="Dia"
+                                value={newSchedule.day || ''}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setNewSchedule({ ...newSchedule, day: value === '' ? 0 : parseInt(value) });
+                                }}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor="schedule-title">Título do Dia</Label>
+                              <Input
+                                id="schedule-title"
+                                placeholder="Ex: Chegada a Jerusalém"
+                                value={newSchedule.title}
+                                onChange={(e) => setNewSchedule({ ...newSchedule, title: e.target.value })}
+                              />
+                            </div>
+                          </div>
                           <div>
                             <Label>Descrição das atividades</Label>
                             <ReactQuill
@@ -586,25 +606,39 @@ const AdminGroups = () => {
                           </div>
                           <div className="flex gap-2">
                             <Button type="button" onClick={() => {
-                              if (newSchedule.title.trim()) {
-                                if (editingScheduleIndex !== null) {
-                                  // Editar dia existente
-                                  const updatedSchedule = [...formData.daily_schedule];
-                                  updatedSchedule[editingScheduleIndex] = newSchedule;
-                                  setFormData({ 
-                                    ...formData, 
-                                    daily_schedule: updatedSchedule.sort((a, b) => a.day - b.day)
-                                  });
-                                  setEditingScheduleIndex(null);
-                                } else {
-                                  // Adicionar novo dia
-                                  setFormData({ 
-                                    ...formData, 
-                                    daily_schedule: [...formData.daily_schedule, newSchedule].sort((a, b) => a.day - b.day)
-                                  });
-                                }
-                                setNewSchedule({ day: formData.daily_schedule.length + 2, title: "", description: "" });
+                              // Validação robusta
+                              if (!newSchedule.title.trim()) {
+                                toast.error("Preencha o título do dia");
+                                return;
                               }
+                              if (!newSchedule.day || isNaN(newSchedule.day) || newSchedule.day <= 0) {
+                                toast.error("Informe um número de dia válido (maior que 0)");
+                                return;
+                              }
+
+                              if (editingScheduleIndex !== null) {
+                                // Editar dia existente
+                                const updatedSchedule = [...formData.daily_schedule];
+                                updatedSchedule[editingScheduleIndex] = { ...newSchedule };
+                                const sortedSchedule = updatedSchedule.sort((a, b) => a.day - b.day);
+                                setFormData({ 
+                                  ...formData, 
+                                  daily_schedule: sortedSchedule
+                                });
+                                setEditingScheduleIndex(null);
+                                toast.success("Dia atualizado com sucesso!");
+                              } else {
+                                // Adicionar novo dia
+                                const sortedSchedule = [...formData.daily_schedule, { ...newSchedule }].sort((a, b) => a.day - b.day);
+                                setFormData({ 
+                                  ...formData, 
+                                  daily_schedule: sortedSchedule
+                                });
+                                toast.success("Dia adicionado com sucesso!");
+                              }
+                              // Calcular próximo dia corretamente
+                              const maxDay = [...formData.daily_schedule, newSchedule].reduce((max, s) => Math.max(max, s.day || 0), 0);
+                              setNewSchedule({ day: maxDay + 1, title: "", description: "" });
                             }}>
                               {editingScheduleIndex !== null ? "Salvar Alterações" : "Adicionar Dia"}
                             </Button>
@@ -614,17 +648,30 @@ const AdminGroups = () => {
                                 variant="outline" 
                                 onClick={() => {
                                   setEditingScheduleIndex(null);
-                                  setNewSchedule({ day: formData.daily_schedule.length + 1, title: "", description: "" });
+                                  const maxDay = formData.daily_schedule.reduce((max, s) => Math.max(max, s.day || 0), 0);
+                                  setNewSchedule({ day: maxDay + 1, title: "", description: "" });
                                 }}
                               >
-                                Cancelar
+                                Cancelar Edição
                               </Button>
                             )}
                           </div>
                         </div>
+                        
+                        {formData.daily_schedule.length > 0 && (
+                          <div className="mb-2">
+                            <Label className="text-sm text-muted-foreground">
+                              {formData.daily_schedule.length} dia(s) no cronograma
+                            </Label>
+                          </div>
+                        )}
+                        
                         <div className="space-y-2">
                           {formData.daily_schedule.map((schedule, idx) => (
-                            <div key={idx} className="p-3 border rounded-lg">
+                            <div 
+                              key={idx} 
+                              className={`p-3 border rounded-lg transition-colors ${editingScheduleIndex === idx ? 'border-primary bg-primary/10' : ''}`}
+                            >
                               <div className="flex justify-between items-start">
                                 <div className="flex-1">
                                   <div className="font-semibold">Dia {schedule.day}: {schedule.title}</div>
@@ -634,19 +681,35 @@ const AdminGroups = () => {
                                   />
                                 </div>
                                 <div className="flex gap-2">
-                                  <Pencil 
-                                    className="h-4 w-4 cursor-pointer text-primary" 
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 w-8 p-0"
                                     onClick={() => {
-                                      setNewSchedule(schedule);
+                                      setNewSchedule({ ...schedule });
                                       setEditingScheduleIndex(idx);
-                                    }} 
-                                  />
-                                  <X 
-                                    className="h-4 w-4 cursor-pointer text-destructive" 
+                                    }}
+                                  >
+                                    <Pencil className="h-4 w-4 text-primary" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 w-8 p-0"
                                     onClick={() => {
+                                      if (editingScheduleIndex === idx) {
+                                        setEditingScheduleIndex(null);
+                                        const maxDay = formData.daily_schedule.filter((_, i) => i !== idx).reduce((max, s) => Math.max(max, s.day || 0), 0);
+                                        setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                                      }
                                       setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
-                                    }} 
-                                  />
+                                      toast.success("Dia removido");
+                                    }}
+                                  >
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                  </Button>
                                 </div>
                               </div>
                             </div>
