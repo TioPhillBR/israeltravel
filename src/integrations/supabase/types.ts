@@ -566,6 +566,7 @@ export type Database = {
           max_participants: number | null
           not_included_items: Json | null
           price: number | null
+          services_banner_url: string | null
           status: string
           testimonials: Json | null
           title: string
@@ -586,6 +587,7 @@ export type Database = {
           max_participants?: number | null
           not_included_items?: Json | null
           price?: number | null
+          services_banner_url?: string | null
           status?: string
           testimonials?: Json | null
           title: string
@@ -606,6 +608,7 @@ export type Database = {
           max_participants?: number | null
           not_included_items?: Json | null
           price?: number | null
+          services_banner_url?: string | null
           status?: string
           testimonials?: Json | null
           title?: string

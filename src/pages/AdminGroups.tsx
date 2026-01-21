@@ -40,6 +40,7 @@ const AdminGroups = () => {
     title: "",
     description: "",
     image_url: "",
+    services_banner_url: "",
     year: new Date().getFullYear(),
     price: "",
     max_participants: "",
@@ -172,6 +173,7 @@ const AdminGroups = () => {
       title: "",
       description: "",
       image_url: "",
+      services_banner_url: "",
       year: new Date().getFullYear(),
       price: "",
       max_participants: "",
@@ -201,6 +203,7 @@ const AdminGroups = () => {
       title: group.title,
       description: group.description || "",
       image_url: group.image_url || "",
+      services_banner_url: group.services_banner_url || "",
       year: group.year,
       price: group.price?.toString() || "",
       max_participants: group.max_participants?.toString() || "",
@@ -414,6 +417,29 @@ const AdminGroups = () => {
                                 src={formData.image_url}
                                 alt="Preview"
                                 className="w-full h-full object-cover"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <Label htmlFor="services_banner_url">Banner Serviços Incluídos</Label>
+                        <div className="space-y-2">
+                          <Input
+                            id="services_banner_url"
+                            placeholder="URL do banner de serviços incluídos"
+                            value={formData.services_banner_url}
+                            onChange={(e) => setFormData({ ...formData, services_banner_url: e.target.value })}
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            Imagem horizontal (recomendado: 1200x180px) com os serviços incluídos na viagem
+                          </p>
+                          {formData.services_banner_url && (
+                            <div className="relative rounded-lg overflow-hidden border" style={{ maxHeight: '180px' }}>
+                              <img
+                                src={formData.services_banner_url}
+                                alt="Preview Banner Serviços"
+                                className="w-full h-auto object-cover"
                               />
                             </div>
                           )}
