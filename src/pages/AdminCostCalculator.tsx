@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Save, DollarSign } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { ArrowLeft, Save, DollarSign, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.avif";
 import { useAuth } from "@/hooks/useAuth";
@@ -49,6 +50,7 @@ const AdminCostCalculator = () => {
   const queryClient = useQueryClient();
 
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [costs, setCosts] = useState<CostData>({
     terrestre: 0,
     aereo_internacional: 0,
@@ -75,13 +77,16 @@ const AdminCostCalculator = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("travel_groups")
-        .select("id, title, year")
+        .select("id, title, year, price")
         .order("year", { ascending: false });
       
       if (error) throw error;
       return data;
     },
   });
+
+  const selectedGroup = groups?.find(g => g.id === selectedGroupId);
+  const precoAtual = selectedGroup?.price ?? 0;
 
   const { data: existingCosts, refetch: refetchCosts } = useQuery({
     queryKey: ["travel-group-costs", selectedGroupId],
@@ -132,6 +137,7 @@ const AdminCostCalculator = () => {
     costs.outros_custos.reduce((sum, cost) => sum + cost.valor, 0);
 
   const precoVenda = totalCustos * (1 + costs.markup_percentual / 100);
+  const precoNovo = precoVenda * cotacaoDolar;
   const lucro = precoVenda - totalCustos;
   const margemLucro = precoVenda > 0 ? (lucro / precoVenda) * 100 : 0;
 
@@ -354,12 +360,56 @@ const AdminCostCalculator = () => {
 
             <div className="flex justify-end">
               <Button 
-                onClick={() => saveMutation.mutate()} 
+                onClick={() => setShowConfirmDialog(true)} 
                 disabled={saveMutation.isPending || cotacaoDolar <= 0}
               >
                 <Save className="mr-2 h-4 w-4" />{saveMutation.isPending ? "Salvando..." : "Salvar"}
               </Button>
             </div>
+
+            <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5 text-amber-500" />
+                    Confirmar Atualização de Preço
+                  </AlertDialogTitle>
+                  <AlertDialogDescription asChild>
+                    <div className="space-y-4">
+                      <p>O preço do grupo <strong>{selectedGroup?.title}</strong> será atualizado:</p>
+                      
+                      <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg">
+                        <div className="text-center">
+                          <p className="text-sm text-muted-foreground mb-1">Preço Atual</p>
+                          <p className="text-lg font-semibold text-red-600 line-through">
+                            {formatCurrency(precoAtual)}
+                          </p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm text-muted-foreground mb-1">Novo Preço</p>
+                          <p className="text-lg font-semibold text-green-600">
+                            {formatCurrency(precoNovo)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {precoAtual > 0 && (
+                        <p className="text-sm text-muted-foreground text-center">
+                          Diferença: {precoNovo >= precoAtual ? "+" : ""}{formatCurrency(precoNovo - precoAtual)} 
+                          ({precoNovo >= precoAtual ? "+" : ""}{((precoNovo - precoAtual) / precoAtual * 100).toFixed(1).replace('.', ',')}%)
+                        </p>
+                      )}
+                    </div>
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => saveMutation.mutate()}>
+                    Confirmar e Salvar
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </>
         )}
       </main>
