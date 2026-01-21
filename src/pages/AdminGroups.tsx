@@ -108,6 +108,7 @@ const AdminGroups = () => {
   const [editGalleryImageSrc, setEditGalleryImageSrc] = useState("");
   const [editGalleryCropOpen, setEditGalleryCropOpen] = useState(false);
   const [isUploadingEditedImage, setIsUploadingEditedImage] = useState(false);
+  const [isLoadingEditImage, setIsLoadingEditImage] = useState(false);
 
   // Função para salvar cronograma diretamente no banco
   const saveScheduleToDatabase = useCallback(async (schedule: typeof formData.daily_schedule) => {
@@ -566,18 +567,23 @@ const AdminGroups = () => {
     const img = formData.gallery_images[index];
     if (!img) return;
     
+    setEditingGalleryIndex(index);
+    setIsLoadingEditImage(true);
+    
     try {
       // Carregar imagem existente como data URL para o crop
       const response = await fetch(img.url);
       const blob = await response.blob();
       const dataUrl = await fileToDataUrl(new File([blob], 'image.jpg', { type: blob.type }));
       
-      setEditingGalleryIndex(index);
       setEditGalleryImageSrc(dataUrl);
       setEditGalleryCropOpen(true);
     } catch (error) {
       console.error('Erro ao carregar imagem:', error);
       toast.error('Erro ao carregar imagem para edição');
+      setEditingGalleryIndex(null);
+    } finally {
+      setIsLoadingEditImage(false);
     }
   };
 
@@ -1569,6 +1575,7 @@ const AdminGroups = () => {
                                     setFormData({ ...formData, gallery_images: formData.gallery_images.filter((_, i) => i !== idx) });
                                   }}
                                   onEdit={() => handleEditGalleryImage(idx)}
+                                  isLoading={(isLoadingEditImage || isUploadingEditedImage) && editingGalleryIndex === idx}
                                 />
                               ))}
                             </div>
