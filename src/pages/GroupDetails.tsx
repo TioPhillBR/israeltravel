@@ -130,6 +130,13 @@ const GroupDetails = () => {
                   ))}
                 </div>
               )}
+
+              {/* Observações do parcelamento */}
+              {group.installment_notes && (
+                <p className="mt-3 text-sm text-muted-foreground italic">
+                  {group.installment_notes}
+                </p>
+              )}
             </div>
           ) : null}
 

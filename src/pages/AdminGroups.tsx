@@ -56,6 +56,7 @@ const AdminGroups = () => {
     installment_has_interest: false,
     installment_entry_percentage: 0,
     installment_entry_value: 0,
+    installment_notes: "",
   });
 
   const [newInstallment, setNewInstallment] = useState({ parcelas: "", valor: "" });
@@ -194,6 +195,7 @@ const AdminGroups = () => {
       installment_has_interest: false,
       installment_entry_percentage: 0,
       installment_entry_value: 0,
+      installment_notes: "",
     });
     setEditingId(null);
     setEditingScheduleIndex(null);
@@ -228,6 +230,7 @@ const AdminGroups = () => {
       installment_has_interest: group.installment_has_interest || false,
       installment_entry_percentage: group.installment_entry_percentage || 0,
       installment_entry_value: group.installment_entry_value || 0,
+      installment_notes: group.installment_notes || "",
     });
     setEditingId(group.id);
     setEditingScheduleIndex(null);
@@ -268,14 +271,28 @@ const AdminGroups = () => {
       return;
     }
     
+    // Calcula o valor base descontando a entrada
+    const entryValue = formData.installment_entry_value || 0;
+    const basePrice = price - entryValue;
+    
+    if (basePrice <= 0) {
+      toast.error("O valor da entrada não pode ser maior ou igual ao preço total");
+      return;
+    }
+    
     const options = [
-      { parcelas: 12, valor: price / 12, descricao: `12x de R$ ${(price / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
-      { parcelas: 10, valor: price / 10, descricao: `10x de R$ ${(price / 10).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
-      { parcelas: 6, valor: price / 6, descricao: `6x de R$ ${(price / 6).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
+      { parcelas: 12, valor: basePrice / 12, descricao: `12x de R$ ${(basePrice / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
+      { parcelas: 10, valor: basePrice / 10, descricao: `10x de R$ ${(basePrice / 10).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
+      { parcelas: 6, valor: basePrice / 6, descricao: `6x de R$ ${(basePrice / 6).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
     ];
     
     setFormData({ ...formData, installment_options: options });
-    toast.success("Parcelamento calculado automaticamente");
+    
+    if (entryValue > 0) {
+      toast.success(`Parcelamento calculado (valor base: R$ ${basePrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} após entrada)`);
+    } else {
+      toast.success("Parcelamento calculado automaticamente");
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -644,6 +661,18 @@ const AdminGroups = () => {
                           <Button type="button" onClick={addInstallment} disabled={!newInstallment.parcelas || !newInstallment.valor}>
                             <Plus className="h-4 w-4" />
                           </Button>
+                        </div>
+
+                        {/* Campo de observações do parcelamento */}
+                        <div>
+                          <Label htmlFor="installment-notes" className="text-xs">Observações/Condições Especiais</Label>
+                          <Textarea
+                            id="installment-notes"
+                            placeholder="Ex: Parcelamento válido até 30/06. Consulte outras condições especiais."
+                            value={formData.installment_notes}
+                            onChange={(e) => setFormData({ ...formData, installment_notes: e.target.value })}
+                            rows={2}
+                          />
                         </div>
                       </div>
 

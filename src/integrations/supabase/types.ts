@@ -565,6 +565,7 @@ export type Database = {
           installment_entry_percentage: number | null
           installment_entry_value: number | null
           installment_has_interest: boolean | null
+          installment_notes: string | null
           installment_options: Json | null
           itinerary: string | null
           max_participants: number | null
@@ -590,6 +591,7 @@ export type Database = {
           installment_entry_percentage?: number | null
           installment_entry_value?: number | null
           installment_has_interest?: boolean | null
+          installment_notes?: string | null
           installment_options?: Json | null
           itinerary?: string | null
           max_participants?: number | null
@@ -615,6 +617,7 @@ export type Database = {
           installment_entry_percentage?: number | null
           installment_entry_value?: number | null
           installment_has_interest?: boolean | null
+          installment_notes?: string | null
           installment_options?: Json | null
           itinerary?: string | null
           max_participants?: number | null
