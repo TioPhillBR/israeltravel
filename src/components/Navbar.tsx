@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import logo from "@/assets/logo.avif";
 import { Button } from "@/components/ui/button";
 import { Menu, X, LogIn, LogOut, UserCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -11,6 +13,17 @@ export const Navbar = () => {
   const location = useLocation();
   const isHomePage = location.pathname === "/";
   const { user, isAdmin, signOut } = useAuth();
+
+  // Check if there are testimonials
+  const { data: hasTestimonials } = useQuery({
+    queryKey: ["testimonials-count"],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("testimonials")
+        .select("*", { count: "exact", head: true });
+      return (count ?? 0) > 0;
+    },
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -65,14 +78,16 @@ export const Navbar = () => {
                 >
                   Galeria
                 </button>
-                <button
-                  onClick={() => scrollToSection("depoimentos")}
-                  className={`transition-colors ${
-                    shouldShowSolidBg ? "text-foreground" : "text-white"
-                  } hover:text-primary`}
-                >
-                  Depoimentos
-                </button>
+                {hasTestimonials && (
+                  <button
+                    onClick={() => scrollToSection("depoimentos")}
+                    className={`transition-colors ${
+                      shouldShowSolidBg ? "text-foreground" : "text-white"
+                    } hover:text-primary`}
+                  >
+                    Depoimentos
+                  </button>
+                )}
                 <button
                   onClick={() => scrollToSection("quem-somos")}
                   className={`transition-colors ${
@@ -207,12 +222,14 @@ export const Navbar = () => {
                   >
                     Galeria
                   </button>
-                  <button
-                    onClick={() => scrollToSection("depoimentos")}
-                    className="text-left px-4 py-2 hover:bg-secondary transition-colors"
-                  >
-                    Depoimentos
-                  </button>
+                  {hasTestimonials && (
+                    <button
+                      onClick={() => scrollToSection("depoimentos")}
+                      className="text-left px-4 py-2 hover:bg-secondary transition-colors"
+                    >
+                      Depoimentos
+                    </button>
+                  )}
                   <button
                     onClick={() => scrollToSection("quem-somos")}
                     className="text-left px-4 py-2 hover:bg-secondary transition-colors"
