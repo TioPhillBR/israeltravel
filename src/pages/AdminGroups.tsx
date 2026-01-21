@@ -19,6 +19,7 @@ import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Switch } from "@/components/ui/switch";
 import { SortableGalleryItem } from "@/components/SortableGalleryItem";
+import { SortableScheduleItem } from "@/components/SortableScheduleItem";
 
 const AdminGroups = () => {
   const navigate = useNavigate();
@@ -51,6 +52,13 @@ const AdminGroups = () => {
   const [newTestimonial, setNewTestimonial] = useState({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -659,62 +667,64 @@ const AdminGroups = () => {
                         </div>
                         
                         {formData.daily_schedule.length > 0 && (
-                          <div className="mb-2">
+                          <div className="mb-2 flex items-center justify-between">
                             <Label className="text-sm text-muted-foreground">
                               {formData.daily_schedule.length} dia(s) no cronograma
                             </Label>
+                            <span className="text-xs text-muted-foreground">
+                              Arraste para reordenar
+                            </span>
                           </div>
                         )}
                         
-                        <div className="space-y-2">
-                          {formData.daily_schedule.map((schedule, idx) => (
-                            <div 
-                              key={idx} 
-                              className={`p-3 border rounded-lg transition-colors ${editingScheduleIndex === idx ? 'border-primary bg-primary/10' : ''}`}
-                            >
-                              <div className="flex justify-between items-start">
-                                <div className="flex-1">
-                                  <div className="font-semibold">Dia {schedule.day}: {schedule.title}</div>
-                                  <div 
-                                    className="text-sm text-muted-foreground mt-1 prose prose-sm max-w-none"
-                                    dangerouslySetInnerHTML={{ __html: schedule.description }}
-                                  />
-                                </div>
-                                <div className="flex gap-2">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-8 w-8 p-0"
-                                    onClick={() => {
-                                      setNewSchedule({ ...schedule });
-                                      setEditingScheduleIndex(idx);
-                                    }}
-                                  >
-                                    <Pencil className="h-4 w-4 text-primary" />
-                                  </Button>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-8 w-8 p-0"
-                                    onClick={() => {
-                                      if (editingScheduleIndex === idx) {
-                                        setEditingScheduleIndex(null);
-                                        const maxDay = formData.daily_schedule.filter((_, i) => i !== idx).reduce((max, s) => Math.max(max, s.day || 0), 0);
-                                        setNewSchedule({ day: maxDay + 1, title: "", description: "" });
-                                      }
-                                      setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
-                                      toast.success("Dia removido");
-                                    }}
-                                  >
-                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                  </Button>
-                                </div>
-                              </div>
+                        <DndContext
+                          sensors={sensors}
+                          collisionDetection={closestCenter}
+                          onDragEnd={(event: DragEndEvent) => {
+                            const { active, over } = event;
+                            if (over && active.id !== over.id) {
+                              const oldIndex = formData.daily_schedule.findIndex((_, idx) => `schedule-${idx}` === active.id);
+                              const newIndex = formData.daily_schedule.findIndex((_, idx) => `schedule-${idx}` === over.id);
+                              const reorderedSchedule = arrayMove(formData.daily_schedule, oldIndex, newIndex);
+                              setFormData({ ...formData, daily_schedule: reorderedSchedule });
+                              // Reset editing if reordering
+                              if (editingScheduleIndex !== null) {
+                                setEditingScheduleIndex(null);
+                                const maxDay = reorderedSchedule.reduce((max, s) => Math.max(max, s.day || 0), 0);
+                                setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                              }
+                            }
+                          }}
+                        >
+                          <SortableContext
+                            items={formData.daily_schedule.map((_, idx) => `schedule-${idx}`)}
+                            strategy={verticalListSortingStrategy}
+                          >
+                            <div className="space-y-2">
+                              {formData.daily_schedule.map((schedule, idx) => (
+                                <SortableScheduleItem
+                                  key={`schedule-${idx}`}
+                                  id={`schedule-${idx}`}
+                                  schedule={schedule}
+                                  isEditing={editingScheduleIndex === idx}
+                                  onEdit={() => {
+                                    setNewSchedule({ ...schedule });
+                                    setEditingScheduleIndex(idx);
+                                  }}
+                                  onRemove={() => {
+                                    if (editingScheduleIndex === idx) {
+                                      setEditingScheduleIndex(null);
+                                      const maxDay = formData.daily_schedule.filter((_, i) => i !== idx).reduce((max, s) => Math.max(max, s.day || 0), 0);
+                                      setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                                    }
+                                    setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
+                                    toast.success("Dia removido");
+                                  }}
+                                />
+                              ))}
                             </div>
-                          ))}
-                        </div>
+                          </SortableContext>
+                        </DndContext>
                       </div>
                     </TabsContent>
 
