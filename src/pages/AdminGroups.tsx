@@ -20,6 +20,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { Switch } from "@/components/ui/switch";
 import { SortableGalleryItem } from "@/components/SortableGalleryItem";
 import { SortableScheduleItem } from "@/components/SortableScheduleItem";
+import { SortablePaymentMethodItem } from "@/components/SortablePaymentMethodItem";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -696,61 +697,44 @@ const AdminGroups = () => {
                       {/* Formas de Pagamento */}
                       <div className="space-y-4 border rounded-lg p-4 bg-secondary/20">
                         <Label className="text-base font-semibold">Formas de Pagamento</Label>
-                        <p className="text-xs text-muted-foreground">Configure as formas de pagamento e seus descontos</p>
+                        <p className="text-xs text-muted-foreground">Configure as formas de pagamento e seus descontos. Arraste para reordenar.</p>
                         
-                        <div className="space-y-3">
-                          {formData.payment_methods.map((pm, index) => {
-                            const isDefault = ["pix", "boleto", "cartao"].includes(pm.method);
-                            return (
-                              <div key={pm.method} className="flex items-center gap-4 p-3 bg-background rounded-md border">
-                                <Switch
-                                  checked={pm.enabled}
-                                  onCheckedChange={(checked) => updatePaymentMethod(index, "enabled", checked)}
+                        <DndContext
+                          sensors={sensors}
+                          collisionDetection={closestCenter}
+                          onDragEnd={(event: DragEndEvent) => {
+                            const { active, over } = event;
+                            if (over && active.id !== over.id) {
+                              const oldIndex = formData.payment_methods.findIndex(pm => pm.method === active.id);
+                              const newIndex = formData.payment_methods.findIndex(pm => pm.method === over.id);
+                              const newOrder = arrayMove(formData.payment_methods, oldIndex, newIndex);
+                              setFormData({ ...formData, payment_methods: newOrder });
+                            }
+                          }}
+                        >
+                          <SortableContext
+                            items={formData.payment_methods.map(pm => pm.method)}
+                            strategy={verticalListSortingStrategy}
+                          >
+                            <div className="space-y-3">
+                              {formData.payment_methods.map((pm, index) => (
+                                <SortablePaymentMethodItem
+                                  key={pm.method}
+                                  pm={pm}
+                                  index={index}
+                                  price={formData.price}
+                                  onUpdate={updatePaymentMethod}
+                                  onRemove={(idx) => {
+                                    setFormData({
+                                      ...formData,
+                                      payment_methods: formData.payment_methods.filter((_, i) => i !== idx)
+                                    });
+                                  }}
                                 />
-                                <div className="flex-1">
-                                  <Input
-                                    value={pm.label}
-                                    onChange={(e) => updatePaymentMethod(index, "label", e.target.value)}
-                                    className="font-medium"
-                                  />
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Label className="text-xs whitespace-nowrap">Desconto %</Label>
-                                  <Input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="1"
-                                    className="w-20"
-                                    value={pm.discount_percentage}
-                                    onChange={(e) => updatePaymentMethod(index, "discount_percentage", parseFloat(e.target.value) || 0)}
-                                  />
-                                </div>
-                                {pm.discount_percentage > 0 && formData.price && (
-                                  <span className="text-xs text-green-600 whitespace-nowrap">
-                                    R$ {((parseFloat(formData.price) * (1 - pm.discount_percentage / 100))).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                                  </span>
-                                )}
-                                {!isDefault && (
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 text-destructive hover:text-destructive"
-                                    onClick={() => {
-                                      setFormData({
-                                        ...formData,
-                                        payment_methods: formData.payment_methods.filter((_, i) => i !== index)
-                                      });
-                                    }}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
+                              ))}
+                            </div>
+                          </SortableContext>
+                        </DndContext>
 
                         {/* Adicionar nova forma de pagamento */}
                         <div className="border-t pt-4 mt-4">
