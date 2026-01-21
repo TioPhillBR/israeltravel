@@ -102,6 +102,12 @@ const AdminGroups = () => {
   const [galleryCropOpen, setGalleryCropOpen] = useState(false);
   const [galleryPendingImages, setGalleryPendingImages] = useState<Array<{ file: File; dataUrl: string; caption: string }>>([]);
   const [isUploadingGallery, setIsUploadingGallery] = useState(false);
+  
+  // Estados para edição de imagem existente na galeria
+  const [editingGalleryIndex, setEditingGalleryIndex] = useState<number | null>(null);
+  const [editGalleryImageSrc, setEditGalleryImageSrc] = useState("");
+  const [editGalleryCropOpen, setEditGalleryCropOpen] = useState(false);
+  const [isUploadingEditedImage, setIsUploadingEditedImage] = useState(false);
 
   // Função para salvar cronograma diretamente no banco
   const saveScheduleToDatabase = useCallback(async (schedule: typeof formData.daily_schedule) => {
@@ -552,6 +558,69 @@ const AdminGroups = () => {
     } finally {
       setIsUploadingGallery(false);
       setGalleryPendingImages([]);
+    }
+  };
+
+  // Handler para editar imagem existente na galeria
+  const handleEditGalleryImage = async (index: number) => {
+    const img = formData.gallery_images[index];
+    if (!img) return;
+    
+    try {
+      // Carregar imagem existente como data URL para o crop
+      const response = await fetch(img.url);
+      const blob = await response.blob();
+      const dataUrl = await fileToDataUrl(new File([blob], 'image.jpg', { type: blob.type }));
+      
+      setEditingGalleryIndex(index);
+      setEditGalleryImageSrc(dataUrl);
+      setEditGalleryCropOpen(true);
+    } catch (error) {
+      console.error('Erro ao carregar imagem:', error);
+      toast.error('Erro ao carregar imagem para edição');
+    }
+  };
+
+  const handleEditGalleryCropComplete = async (croppedBlob: Blob) => {
+    if (editingGalleryIndex === null) return;
+    
+    setIsUploadingEditedImage(true);
+    
+    try {
+      // Comprimir imagem antes do upload
+      const compressedBlob = await compressImage(croppedBlob, 1200, 0.85);
+      
+      const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
+      const filePath = `gallery/${fileName}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('travel-images')
+        .upload(filePath, compressedBlob, {
+          contentType: 'image/jpeg',
+        });
+      
+      if (uploadError) throw uploadError;
+      
+      const { data: { publicUrl } } = supabase.storage
+        .from('travel-images')
+        .getPublicUrl(filePath);
+      
+      // Atualizar a imagem no array
+      const updatedImages = [...formData.gallery_images];
+      updatedImages[editingGalleryIndex] = {
+        ...updatedImages[editingGalleryIndex],
+        url: publicUrl
+      };
+      
+      setFormData({ ...formData, gallery_images: updatedImages });
+      toast.success('Imagem atualizada com sucesso!');
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao atualizar imagem');
+    } finally {
+      setIsUploadingEditedImage(false);
+      setEditingGalleryIndex(null);
+      setEditGalleryImageSrc("");
     }
   };
 
@@ -1499,6 +1568,7 @@ const AdminGroups = () => {
                                   onRemove={() => {
                                     setFormData({ ...formData, gallery_images: formData.gallery_images.filter((_, i) => i !== idx) });
                                   }}
+                                  onEdit={() => handleEditGalleryImage(idx)}
                                 />
                               ))}
                             </div>
@@ -1707,6 +1777,24 @@ const AdminGroups = () => {
           aspectRatio={4 / 3}
           targetWidth={1200}
           targetHeight={900}
+        />
+
+        {/* Dialog de Crop para Edição de Imagem Existente */}
+        <ImageCropDialog
+          open={editGalleryCropOpen}
+          onOpenChange={(open) => {
+            setEditGalleryCropOpen(open);
+            if (!open) {
+              setEditingGalleryIndex(null);
+              setEditGalleryImageSrc("");
+            }
+          }}
+          imageSrc={editGalleryImageSrc}
+          aspectRatio={4 / 3}
+          targetWidth={1200}
+          targetHeight={900}
+          onCropComplete={handleEditGalleryCropComplete}
+          title="Editar Imagem da Galeria"
         />
       </main>
     </div>

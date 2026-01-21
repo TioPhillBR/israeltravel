@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, X } from 'lucide-react';
+import { GripVertical, X, Crop } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 interface SortableGalleryItemProps {
@@ -9,9 +9,10 @@ interface SortableGalleryItemProps {
   caption: string;
   onCaptionChange: (value: string) => void;
   onRemove: () => void;
+  onEdit?: () => void;
 }
 
-export function SortableGalleryItem({ id, url, caption, onCaptionChange, onRemove }: SortableGalleryItemProps) {
+export function SortableGalleryItem({ id, url, caption, onCaptionChange, onRemove, onEdit }: SortableGalleryItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
 
   const style = {
@@ -33,13 +34,25 @@ export function SortableGalleryItem({ id, url, caption, onCaptionChange, onRemov
           className="text-sm"
         />
       </div>
-      <button
-        type="button"
-        className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-        onClick={onRemove}
-      >
-        <X className="h-4 w-4" />
-      </button>
+      <div className="absolute top-2 right-2 flex gap-1">
+        {onEdit && (
+          <button
+            type="button"
+            className="bg-primary text-primary-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={onEdit}
+            title="Recortar imagem"
+          >
+            <Crop className="h-4 w-4" />
+          </button>
+        )}
+        <button
+          type="button"
+          className="bg-destructive text-destructive-foreground p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={onRemove}
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 }
