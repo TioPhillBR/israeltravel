@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, CreditCard, FileText, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, CreditCard, FileText, Image as ImageIcon, Banknote, QrCode } from "lucide-react";
 const GroupDetails = () => {
   const {
     id
@@ -219,26 +219,55 @@ const GroupDetails = () => {
           <Separator className="my-12" />
 
           {/* Formas de Pagamento */}
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6">Formas de Pagamento</h2>
-            <Card className="border-primary/50">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4 mb-4">
-                  <CreditCard className="h-8 w-8 text-primary" />
-                  <div>
-                    <h3 className="font-bold text-xl">SOB CONSULTA</h3>
-                    <p className="text-sm text-muted-foreground">Entre em contato para conhecer as melhores condições de pagamento</p>
-                  </div>
-                </div>
-                <div className="bg-secondary/30 rounded-lg p-4 mt-4">
-                  <p className="text-sm">
-                    Oferecemos diversas opções de pagamento incluindo parcelamento facilitado. 
-                    Entre em contato para receber uma proposta personalizada.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          {group.payment_methods && group.payment_methods.some((pm: any) => pm.enabled) && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6">Formas de Pagamento</h2>
+              <div className="grid md:grid-cols-3 gap-4">
+                {group.payment_methods
+                  .filter((pm: any) => pm.enabled)
+                  .map((pm: any, index: number) => {
+                    const icon = pm.method === "pix" ? QrCode : pm.method === "boleto" ? Banknote : CreditCard;
+                    const IconComponent = icon;
+                    const discountedPrice = group.price && pm.discount_percentage > 0 
+                      ? group.price * (1 - pm.discount_percentage / 100)
+                      : null;
+                    
+                    return (
+                      <Card key={index} className={pm.discount_percentage > 0 ? "border-green-500/50 bg-green-500/5" : "border-primary/30"}>
+                        <CardContent className="pt-6">
+                          <div className="flex flex-col items-center text-center gap-3">
+                            <IconComponent className={`h-10 w-10 ${pm.discount_percentage > 0 ? "text-green-600" : "text-primary"}`} />
+                            <div>
+                              <h3 className="font-semibold text-lg">{pm.label}</h3>
+                              {pm.discount_percentage > 0 ? (
+                                <div className="mt-2">
+                                  <Badge className="bg-green-500/20 text-green-600 border-green-500/30">
+                                    {pm.discount_percentage}% de desconto
+                                  </Badge>
+                                  {discountedPrice && (
+                                    <p className="mt-2">
+                                      <span className="text-sm text-muted-foreground line-through">
+                                        R$ {group.price.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                                      </span>
+                                      <br />
+                                      <span className="text-xl font-bold text-green-600">
+                                        R$ {discountedPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                                      </span>
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
+                                <p className="text-sm text-muted-foreground mt-1">Valor integral</p>
+                              )}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
 
           <Separator className="my-12" />
 
