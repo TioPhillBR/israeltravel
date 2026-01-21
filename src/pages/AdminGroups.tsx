@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,16 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { Switch } from "@/components/ui/switch";
 import { SortableGalleryItem } from "@/components/SortableGalleryItem";
 import { SortableScheduleItem } from "@/components/SortableScheduleItem";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const AdminGroups = () => {
   const navigate = useNavigate();
@@ -53,6 +63,8 @@ const AdminGroups = () => {
   const [newTestimonial, setNewTestimonial] = useState({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingMainImage, setIsUploadingMainImage] = useState(false);
+  const [scheduleToRemove, setScheduleToRemove] = useState<number | null>(null);
+  const scheduleFormRef = useRef<HTMLDivElement>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -582,7 +594,10 @@ const AdminGroups = () => {
                     <TabsContent value="schedule" className="space-y-4 mt-4">
                       <div>
                         <Label>{editingScheduleIndex !== null ? "Editando Dia do Cronograma" : "Adicionar Dia ao Cronograma"}</Label>
-                        <div className={`space-y-2 mb-4 p-4 border rounded-lg ${editingScheduleIndex !== null ? 'border-primary bg-primary/5' : ''}`}>
+                        <div 
+                          ref={scheduleFormRef}
+                          className={`space-y-2 mb-4 p-4 border rounded-lg ${editingScheduleIndex !== null ? 'border-primary bg-primary/5' : ''}`}
+                        >
                           <div className="grid grid-cols-2 gap-2">
                             <div>
                               <Label htmlFor="schedule-day">Número do Dia</Label>
@@ -725,15 +740,16 @@ const AdminGroups = () => {
                                   onEdit={() => {
                                     setNewSchedule({ ...schedule });
                                     setEditingScheduleIndex(idx);
+                                    // Scroll automático para o formulário de edição
+                                    setTimeout(() => {
+                                      scheduleFormRef.current?.scrollIntoView({ 
+                                        behavior: 'smooth', 
+                                        block: 'start' 
+                                      });
+                                    }, 100);
                                   }}
                                   onRemove={() => {
-                                    if (editingScheduleIndex === idx) {
-                                      setEditingScheduleIndex(null);
-                                      const maxDay = formData.daily_schedule.filter((_, i) => i !== idx).reduce((max, s) => Math.max(max, s.day || 0), 0);
-                                      setNewSchedule({ day: maxDay + 1, title: "", description: "" });
-                                    }
-                                    setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== idx) });
-                                    toast.success("Dia removido");
+                                    setScheduleToRemove(idx);
                                   }}
                                 />
                               ))}
@@ -975,6 +991,42 @@ const AdminGroups = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Diálogo de confirmação para remover dia do cronograma */}
+        <AlertDialog open={scheduleToRemove !== null} onOpenChange={(open) => !open && setScheduleToRemove(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remover dia do cronograma?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {scheduleToRemove !== null && formData.daily_schedule[scheduleToRemove] && (
+                  <>
+                    Tem certeza que deseja remover o <strong>Dia {formData.daily_schedule[scheduleToRemove].day}: {formData.daily_schedule[scheduleToRemove].title}</strong> do cronograma? Esta ação não pode ser desfeita.
+                  </>
+                )}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => {
+                  if (scheduleToRemove !== null) {
+                    if (editingScheduleIndex === scheduleToRemove) {
+                      setEditingScheduleIndex(null);
+                      const maxDay = formData.daily_schedule.filter((_, i) => i !== scheduleToRemove).reduce((max, s) => Math.max(max, s.day || 0), 0);
+                      setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+                    }
+                    setFormData({ ...formData, daily_schedule: formData.daily_schedule.filter((_, i) => i !== scheduleToRemove) });
+                    toast.success("Dia removido do cronograma");
+                    setScheduleToRemove(null);
+                  }
+                }}
+              >
+                Remover
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
     </div>
   );
