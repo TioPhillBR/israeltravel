@@ -50,7 +50,6 @@ const AdminGroups = () => {
     included_items: [] as string[],
     not_included_items: [] as string[],
     daily_schedule: [] as Array<{ day: number; title: string; description: string }>,
-    documents_requirements: "",
     gallery_images: [] as Array<{ url: string; caption: string; id: string }>,
     testimonials: [] as Array<{ participant_name: string; caravan_name: string; location: string; youtube_url: string; show_on_home: boolean }>,
   });
@@ -183,7 +182,6 @@ const AdminGroups = () => {
       included_items: [],
       not_included_items: [],
       daily_schedule: [],
-      documents_requirements: "",
       gallery_images: [],
       testimonials: [],
     });
@@ -213,7 +211,6 @@ const AdminGroups = () => {
       included_items: group.included_items || [],
       not_included_items: group.not_included_items || [],
       daily_schedule: scheduleData,
-      documents_requirements: group.documents_requirements || "",
       gallery_images: group.gallery_images || [],
       testimonials: group.testimonials || [],
     });
@@ -620,26 +617,6 @@ const AdminGroups = () => {
                         </div>
                       </div>
 
-                      <div>
-                        <Label htmlFor="documents_requirements">Documentos e Requisitos</Label>
-                        <ReactQuill
-                          theme="snow"
-                          value={formData.documents_requirements}
-                          onChange={(value) => setFormData({ ...formData, documents_requirements: value })}
-                          modules={{
-                            toolbar: [
-                              [{ header: [1, 2, 3, false] }],
-                              ['bold', 'italic', 'underline', 'strike'],
-                              [{ list: 'ordered' }, { list: 'bullet' }],
-                              ['link'],
-                              [{ color: [] }, { background: [] }],
-                              [{ align: [] }],
-                              ['clean']
-                            ]
-                          }}
-                          placeholder="Ex: Passaporte válido por 6 meses, vacinas recomendadas, etc."
-                        />
-                      </div>
                     </TabsContent>
 
                     <TabsContent value="schedule" className="space-y-4 mt-4">
