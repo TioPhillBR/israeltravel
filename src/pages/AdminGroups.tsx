@@ -52,7 +52,10 @@ const AdminGroups = () => {
     daily_schedule: [] as Array<{ day: number; title: string; description: string }>,
     gallery_images: [] as Array<{ url: string; caption: string; id: string }>,
     testimonials: [] as Array<{ participant_name: string; caravan_name: string; location: string; youtube_url: string; show_on_home: boolean }>,
+    installment_options: [] as Array<{ parcelas: number; valor: number; descricao: string }>,
   });
+
+  const [newInstallment, setNewInstallment] = useState({ parcelas: "", valor: "" });
 
   const [newDestination, setNewDestination] = useState("");
   const [newIncluded, setNewIncluded] = useState("");
@@ -184,6 +187,7 @@ const AdminGroups = () => {
       daily_schedule: [],
       gallery_images: [],
       testimonials: [],
+      installment_options: [],
     });
     setEditingId(null);
     setEditingScheduleIndex(null);
@@ -193,6 +197,7 @@ const AdminGroups = () => {
     setNewGalleryImage({ url: "", caption: "", id: "" });
     setNewSchedule({ day: 1, title: "", description: "" });
     setNewTestimonial({ participant_name: "", caravan_name: "", location: "", youtube_url: "", show_on_home: false });
+    setNewInstallment({ parcelas: "", valor: "" });
   };
 
   const handleEdit = (group: any) => {
@@ -213,13 +218,55 @@ const AdminGroups = () => {
       daily_schedule: scheduleData,
       gallery_images: group.gallery_images || [],
       testimonials: group.testimonials || [],
+      installment_options: group.installment_options || [],
     });
     setEditingId(group.id);
     setEditingScheduleIndex(null);
     // Calcular próximo dia baseado nos dados existentes
     const maxDay = scheduleData.reduce((max: number, s: any) => Math.max(max, s.day || 0), 0);
     setNewSchedule({ day: maxDay + 1, title: "", description: "" });
+    setNewInstallment({ parcelas: "", valor: "" });
     setIsDialogOpen(true);
+  };
+
+  // Funções para gerenciar opções de parcelamento
+  const addInstallment = () => {
+    if (newInstallment.parcelas && newInstallment.valor) {
+      const parcelas = parseInt(newInstallment.parcelas);
+      const valor = parseFloat(newInstallment.valor);
+      setFormData({
+        ...formData,
+        installment_options: [
+          ...formData.installment_options,
+          { parcelas, valor, descricao: `${parcelas}x de R$ ${valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` }
+        ].sort((a, b) => b.parcelas - a.parcelas)
+      });
+      setNewInstallment({ parcelas: "", valor: "" });
+    }
+  };
+
+  const removeInstallment = (index: number) => {
+    setFormData({
+      ...formData,
+      installment_options: formData.installment_options.filter((_, i) => i !== index)
+    });
+  };
+
+  const calculateInstallments = () => {
+    const price = parseFloat(formData.price);
+    if (!price) {
+      toast.error("Informe o preço primeiro para calcular o parcelamento");
+      return;
+    }
+    
+    const options = [
+      { parcelas: 12, valor: price / 12, descricao: `12x de R$ ${(price / 12).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
+      { parcelas: 10, valor: price / 10, descricao: `10x de R$ ${(price / 10).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
+      { parcelas: 6, valor: price / 6, descricao: `6x de R$ ${(price / 6).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` },
+    ];
+    
+    setFormData({ ...formData, installment_options: options });
+    toast.success("Parcelamento calculado automaticamente");
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -463,6 +510,66 @@ const AdminGroups = () => {
                             onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                           />
                         </div>
+                      </div>
+
+                      {/* Opções de Parcelamento */}
+                      <div className="space-y-4 border rounded-lg p-4 bg-secondary/20">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-base font-semibold">Opções de Parcelamento</Label>
+                          <Button 
+                            type="button"
+                            variant="outline" 
+                            size="sm"
+                            onClick={calculateInstallments}
+                            disabled={!formData.price}
+                          >
+                            Calcular Automático (6x, 10x, 12x)
+                          </Button>
+                        </div>
+                        
+                        {/* Lista de parcelas existentes */}
+                        {formData.installment_options.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {formData.installment_options.map((option, index) => (
+                              <div key={index} className="bg-primary/10 border border-primary/30 px-3 py-2 rounded-md flex items-center gap-2">
+                                <span className="text-sm font-medium">{option.parcelas}x de R$ {option.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</span>
+                                <X className="h-3 w-3 cursor-pointer hover:text-destructive" onClick={() => removeInstallment(index)} />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        
+                        {/* Adicionar nova opção manual */}
+                        <div className="flex gap-2 items-end">
+                          <div className="flex-1">
+                            <Label htmlFor="new-parcelas" className="text-xs">Nº Parcelas</Label>
+                            <Input
+                              id="new-parcelas"
+                              type="number"
+                              min="1"
+                              placeholder="Ex: 12"
+                              value={newInstallment.parcelas}
+                              onChange={(e) => setNewInstallment({...newInstallment, parcelas: e.target.value})}
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <Label htmlFor="new-valor" className="text-xs">Valor da Parcela (R$)</Label>
+                            <Input
+                              id="new-valor"
+                              type="number"
+                              step="0.01"
+                              placeholder="Ex: 1491.67"
+                              value={newInstallment.valor}
+                              onChange={(e) => setNewInstallment({...newInstallment, valor: e.target.value})}
+                            />
+                          </div>
+                          <Button type="button" onClick={addInstallment} disabled={!newInstallment.parcelas || !newInstallment.valor}>
+                            <Plus className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
                         <div>
                           <Label htmlFor="max_participants">Máx. Participantes</Label>
                           <Input

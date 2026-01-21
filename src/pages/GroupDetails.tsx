@@ -67,7 +67,7 @@ const GroupDetails = () => {
             </Badge>
           </div>
 
-          <div className="flex flex-wrap gap-6 mb-8 text-muted-foreground">
+          <div className="flex flex-wrap gap-6 mb-4 text-muted-foreground">
             <div className="flex items-center gap-2">
               <Calendar className="h-5 w-5" />
               <span>{group.year}</span>
@@ -79,6 +79,28 @@ const GroupDetails = () => {
                 </span>
               </div>}
           </div>
+
+          {/* Opções de Parcelamento */}
+          {group.installment_options && group.installment_options.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-sm font-medium text-muted-foreground mb-3">
+                Opções de Parcelamento:
+              </h3>
+              <div className="flex flex-wrap gap-3">
+                {group.installment_options.map((option: any, index: number) => (
+                  <div 
+                    key={index} 
+                    className="bg-primary/10 border border-primary/30 rounded-lg px-4 py-2 text-sm"
+                  >
+                    <span className="font-semibold">{option.parcelas}x</span> de{" "}
+                    <span className="text-primary font-bold">
+                      R$ {option.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {group.description && <div className="mb-8">
               <h2 className="text-2xl font-bold mb-4">Sobre a Viagem</h2>
