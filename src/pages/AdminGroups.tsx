@@ -53,6 +53,9 @@ const AdminGroups = () => {
     gallery_images: [] as Array<{ url: string; caption: string; id: string }>,
     testimonials: [] as Array<{ participant_name: string; caravan_name: string; location: string; youtube_url: string; show_on_home: boolean }>,
     installment_options: [] as Array<{ parcelas: number; valor: number; descricao: string }>,
+    installment_has_interest: false,
+    installment_entry_percentage: 0,
+    installment_entry_value: 0,
   });
 
   const [newInstallment, setNewInstallment] = useState({ parcelas: "", valor: "" });
@@ -188,6 +191,9 @@ const AdminGroups = () => {
       gallery_images: [],
       testimonials: [],
       installment_options: [],
+      installment_has_interest: false,
+      installment_entry_percentage: 0,
+      installment_entry_value: 0,
     });
     setEditingId(null);
     setEditingScheduleIndex(null);
@@ -219,6 +225,9 @@ const AdminGroups = () => {
       gallery_images: group.gallery_images || [],
       testimonials: group.testimonials || [],
       installment_options: group.installment_options || [],
+      installment_has_interest: group.installment_has_interest || false,
+      installment_entry_percentage: group.installment_entry_percentage || 0,
+      installment_entry_value: group.installment_entry_value || 0,
     });
     setEditingId(group.id);
     setEditingScheduleIndex(null);
@@ -525,6 +534,75 @@ const AdminGroups = () => {
                           >
                             Calcular Automático (6x, 10x, 12x)
                           </Button>
+                        </div>
+
+                        {/* Toggle de juros */}
+                        <div className="flex items-center justify-between p-3 bg-background rounded-md border">
+                          <div className="flex flex-col">
+                            <Label htmlFor="has-interest" className="text-sm font-medium">Parcelamento com juros?</Label>
+                            <span className="text-xs text-muted-foreground">
+                              {formData.installment_has_interest ? "Será exibido 'com juros'" : "Será exibido 'sem juros'"}
+                            </span>
+                          </div>
+                          <Switch
+                            id="has-interest"
+                            checked={formData.installment_has_interest}
+                            onCheckedChange={(checked) => setFormData({ ...formData, installment_has_interest: checked })}
+                          />
+                        </div>
+
+                        {/* Opção de entrada */}
+                        <div className="p-3 bg-background rounded-md border space-y-3">
+                          <Label className="text-sm font-medium">Entrada (opcional)</Label>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <Label htmlFor="entry-percentage" className="text-xs text-muted-foreground">Percentual (%)</Label>
+                              <Input
+                                id="entry-percentage"
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="1"
+                                placeholder="Ex: 20"
+                                value={formData.installment_entry_percentage || ""}
+                                onChange={(e) => {
+                                  const percentage = parseFloat(e.target.value) || 0;
+                                  const price = parseFloat(formData.price) || 0;
+                                  const entryValue = (price * percentage) / 100;
+                                  setFormData({ 
+                                    ...formData, 
+                                    installment_entry_percentage: percentage,
+                                    installment_entry_value: entryValue
+                                  });
+                                }}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor="entry-value" className="text-xs text-muted-foreground">Valor (R$)</Label>
+                              <Input
+                                id="entry-value"
+                                type="number"
+                                step="0.01"
+                                placeholder="Calculado automaticamente"
+                                value={formData.installment_entry_value || ""}
+                                onChange={(e) => {
+                                  const value = parseFloat(e.target.value) || 0;
+                                  const price = parseFloat(formData.price) || 0;
+                                  const percentage = price > 0 ? (value / price) * 100 : 0;
+                                  setFormData({ 
+                                    ...formData, 
+                                    installment_entry_value: value,
+                                    installment_entry_percentage: percentage
+                                  });
+                                }}
+                              />
+                            </div>
+                          </div>
+                          {formData.installment_entry_percentage > 0 && (
+                            <p className="text-xs text-muted-foreground">
+                              Entrada de {formData.installment_entry_percentage.toFixed(0)}% = R$ {formData.installment_entry_value.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                            </p>
+                          )}
                         </div>
                         
                         {/* Lista de parcelas existentes */}

@@ -81,26 +81,57 @@ const GroupDetails = () => {
           </div>
 
           {/* Opções de Parcelamento */}
-          {group.installment_options && group.installment_options.length > 0 && (
+          {(group.installment_options && group.installment_options.length > 0) || group.installment_entry_percentage > 0 ? (
             <div className="mb-8">
-              <h3 className="text-sm font-medium text-muted-foreground mb-3">
-                Opções de Parcelamento:
-              </h3>
-              <div className="flex flex-wrap gap-3">
-                {group.installment_options.map((option: any, index: number) => (
-                  <div 
-                    key={index} 
-                    className="bg-primary/10 border border-primary/30 rounded-lg px-4 py-2 text-sm"
-                  >
-                    <span className="font-semibold">{option.parcelas}x</span> de{" "}
-                    <span className="text-primary font-bold">
-                      R$ {option.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                    </span>
-                  </div>
-                ))}
+              <div className="flex items-center gap-3 mb-3">
+                <h3 className="text-sm font-medium text-muted-foreground">
+                  Opções de Parcelamento
+                </h3>
+                {/* Badge de juros */}
+                <Badge 
+                  variant={group.installment_has_interest ? "secondary" : "default"}
+                  className={group.installment_has_interest 
+                    ? "bg-orange-500/20 text-orange-600 border-orange-500/30" 
+                    : "bg-green-500/20 text-green-600 border-green-500/30"
+                  }
+                >
+                  {group.installment_has_interest ? "com juros" : "sem juros"}
+                </Badge>
               </div>
+
+              {/* Entrada, se configurada */}
+              {group.installment_entry_percentage > 0 && group.installment_entry_value > 0 && (
+                <div className="mb-3 p-3 bg-secondary/50 rounded-lg border border-primary/20">
+                  <span className="text-sm text-muted-foreground">Entrada de </span>
+                  <span className="font-semibold text-primary">
+                    {group.installment_entry_percentage.toFixed(0)}%
+                  </span>
+                  <span className="text-sm text-muted-foreground"> = </span>
+                  <span className="font-bold text-primary">
+                    R$ {group.installment_entry_value.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                  </span>
+                  <span className="text-sm text-muted-foreground"> + parcelas abaixo</span>
+                </div>
+              )}
+
+              {/* Parcelas */}
+              {group.installment_options && group.installment_options.length > 0 && (
+                <div className="flex flex-wrap gap-3">
+                  {group.installment_options.map((option: any, index: number) => (
+                    <div 
+                      key={index} 
+                      className="bg-primary/10 border border-primary/30 rounded-lg px-4 py-2 text-sm"
+                    >
+                      <span className="font-semibold">{option.parcelas}x</span> de{" "}
+                      <span className="text-primary font-bold">
+                        R$ {option.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          ) : null}
 
           {group.description && <div className="mb-8">
               <h2 className="text-2xl font-bold mb-4">Sobre a Viagem</h2>
