@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, Plane, Hotel, Bus, CreditCard, FileText, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, CreditCard, FileText, Image as ImageIcon } from "lucide-react";
 const GroupDetails = () => {
   const {
     id
@@ -111,33 +111,20 @@ const GroupDetails = () => {
 
           <Separator className="my-12" />
 
-          {/* Infraestrutura da Viagem */}
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6">​Serviços Incluídos </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <Card>
-                <CardContent className="pt-6 text-center">
-                  <Plane className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <h3 className="font-bold text-lg mb-2">Passagem Aérea</h3>
-                  <p className="text-sm text-muted-foreground">Voos com companhias renomadas</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-6 text-center">
-                  <Hotel className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <h3 className="font-bold text-lg mb-2">Hotéis Reservados</h3>
-                  <p className="text-sm text-muted-foreground">Acomodações confortáveis e bem localizadas</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-6 text-center">
-                  <Bus className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <h3 className="font-bold text-lg mb-2">Transporte</h3>
-                  <p className="text-sm text-muted-foreground">Ônibus climatizado com Wi-Fi</p>
-                </CardContent>
-              </Card>
+          {/* Banner Serviços Incluídos */}
+          {group.services_banner_url && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6">Serviços Incluídos</h2>
+              <div className="w-full rounded-lg overflow-hidden shadow-lg">
+                <img 
+                  src={group.services_banner_url} 
+                  alt="Serviços Incluídos" 
+                  className="w-full h-auto object-cover"
+                  style={{ minHeight: '120px', maxHeight: '180px', objectFit: 'cover' }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <Separator className="my-12" />
 
