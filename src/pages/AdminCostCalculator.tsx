@@ -161,15 +161,27 @@ const AdminCostCalculator = () => {
         lucro: lucro,
       };
 
-      const { error } = await supabase
+      // 1. Salvar custos
+      const { error: costsError } = await supabase
         .from("travel_group_costs")
         .upsert([costData], { onConflict: "group_id" });
 
-      if (error) throw error;
+      if (costsError) throw costsError;
+
+      // 2. Atualizar preço do grupo em BRL
+      const precoVendaBRL = precoVenda * cotacaoDolar;
+      
+      const { error: groupError } = await supabase
+        .from("travel_groups")
+        .update({ price: precoVendaBRL })
+        .eq("id", selectedGroupId);
+
+      if (groupError) throw groupError;
     },
     onSuccess: () => {
-      toast.success("Cálculo salvo com sucesso!");
+      toast.success("Cálculo salvo e preço do grupo atualizado!");
       queryClient.invalidateQueries({ queryKey: ["travel-group-costs"] });
+      queryClient.invalidateQueries({ queryKey: ["travel-groups"] });
       queryClient.invalidateQueries({ queryKey: ["group-financial-summary"] });
       refetchCosts();
     },
