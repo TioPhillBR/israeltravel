@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Plane, MapPin, Calendar as CalendarIcon, Users, Baby, MessageCircle } from "lucide-react";
+import { Plane, MapPin, Calendar as CalendarIcon, Users, Baby, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,32 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import flightHero1 from "@/assets/flight-hero-1.jpg";
+import flightHero2 from "@/assets/flight-hero-2.jpg";
+import flightHero3 from "@/assets/flight-hero-3.jpg";
+
+const heroSlides = [
+  {
+    image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000",
+    title: "Passagens Aéreas",
+    subtitle: "Encontre as melhores ofertas para sua viagem dos sonhos!",
+  },
+  {
+    image: flightHero1,
+    title: "Voe com os\nMelhores Preços",
+    subtitle: "Comparamos tarifas para garantir a melhor economia na sua viagem",
+  },
+  {
+    image: flightHero2,
+    title: "Destinos\nIncríveis te Esperam",
+    subtitle: "Do Brasil para o mundo — planeje sua próxima aventura conosco",
+  },
+  {
+    image: flightHero3,
+    title: "Viaje com\nTranquilidade",
+    subtitle: "Atendimento personalizado do orçamento ao embarque",
+  },
+];
 
 const formSchema = z.object({
   origin: z.string().min(2, "Origem é obrigatória").max(100),
@@ -36,6 +62,26 @@ const formSchema = z.object({
 const FlightBookingPage = () => {
   const [childrenCount, setChildrenCount] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const goToSlide = useCallback(
+    (index: number) => {
+      if (isTransitioning) return;
+      setIsTransitioning(true);
+      setCurrentSlide(index);
+      setTimeout(() => setIsTransitioning(false), 700);
+    },
+    [isTransitioning]
+  );
+
+  const nextSlide = useCallback(() => goToSlide((currentSlide + 1) % heroSlides.length), [currentSlide, goToSlide]);
+  const prevSlide = useCallback(() => goToSlide((currentSlide - 1 + heroSlides.length) % heroSlides.length), [currentSlide, goToSlide]);
+
+  useEffect(() => {
+    const timer = setInterval(nextSlide, 6000);
+    return () => clearInterval(timer);
+  }, [nextSlide]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -89,25 +135,68 @@ const FlightBookingPage = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Promotional Banner */}
+      {/* Rotating Hero Banner */}
       <section className="relative h-[400px] overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000')",
-          }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/60" />
-        </div>
-        <div className="relative h-full flex flex-col items-center justify-center text-white px-4">
+        {heroSlides.map((slide, idx) => (
+          <div
+            key={idx}
+            className="absolute inset-0 bg-cover bg-center transition-opacity duration-700 ease-in-out"
+            style={{
+              backgroundImage: `url(${slide.image})`,
+              opacity: idx === currentSlide ? 1 : 0,
+              zIndex: idx === currentSlide ? 1 : 0,
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary/60" />
+          </div>
+        ))}
+        <div className="relative z-10 h-full flex flex-col items-center justify-center text-white px-4">
           <Plane className="h-16 w-16 mb-4" />
-          <h1 className="text-4xl md:text-5xl font-bold text-center mb-4">Passagens Aéreas</h1>
-          <p className="text-xl md:text-2xl text-center max-w-2xl">
-            Encontre as melhores ofertas para sua viagem dos sonhos!
+          <h1
+            key={currentSlide}
+            className="text-4xl md:text-5xl font-bold text-center mb-4 animate-fade-in whitespace-pre-line"
+          >
+            {heroSlides[currentSlide].title}
+          </h1>
+          <p
+            key={`sub-${currentSlide}`}
+            className="text-xl md:text-2xl text-center max-w-2xl animate-fade-in"
+            style={{ animationDelay: "0.15s" }}
+          >
+            {heroSlides[currentSlide].subtitle}
           </p>
         </div>
-      </section>
 
+        {/* Navigation arrows */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white/10 hover:bg-white/25 backdrop-blur-sm text-white rounded-full p-2 transition-colors"
+          aria-label="Slide anterior"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        <button
+          onClick={nextSlide}
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white/10 hover:bg-white/25 backdrop-blur-sm text-white rounded-full p-2 transition-colors"
+          aria-label="Próximo slide"
+        >
+          <ChevronRight className="h-6 w-6" />
+        </button>
+
+        {/* Dots */}
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-3">
+          {heroSlides.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => goToSlide(idx)}
+              className={`h-2.5 rounded-full transition-all duration-500 ${
+                idx === currentSlide ? "w-8 bg-white" : "w-2.5 bg-white/50 hover:bg-white/75"
+              }`}
+              aria-label={`Ir para slide ${idx + 1}`}
+            />
+          ))}
+        </div>
+      </section>
       <main className="container mx-auto px-4 py-12">
         {/* Booking Form Section */}
         <Card className="max-w-3xl mx-auto mb-12">
