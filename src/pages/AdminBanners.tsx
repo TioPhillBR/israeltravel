@@ -65,14 +65,20 @@ function SortableBannerRow({
     isDragging,
   } = useSortable({ id: banner.id });
 
-  const style = {
+  const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
+    transition: transition ?? "transform 250ms cubic-bezier(0.25, 1, 0.5, 1)",
+    opacity: isDragging ? 0.6 : 1,
+    zIndex: isDragging ? 50 : undefined,
+    position: "relative" as const,
+    boxShadow: isDragging ? "0 8px 24px -4px rgba(0,0,0,0.15)" : undefined,
+    background: isDragging ? "hsl(var(--muted))" : undefined,
+    borderRadius: isDragging ? "8px" : undefined,
+    scale: isDragging ? "1.02" : "1",
   };
 
   return (
-    <TableRow ref={setNodeRef} style={style}>
+    <TableRow ref={setNodeRef} style={style} className={isDragging ? "animate-pulse" : ""}>
       <TableCell>
         <button
           className="cursor-grab active:cursor-grabbing touch-none p-1"
