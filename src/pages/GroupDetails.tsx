@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, CreditCard, FileText, Image as ImageIcon, Banknote, QrCode } from "lucide-react";
+import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Check, X, Image as ImageIcon } from "lucide-react";
 import whatsappLogo from "@/assets/whatsapp-logo.png";
 const GroupDetails = () => {
   const {
