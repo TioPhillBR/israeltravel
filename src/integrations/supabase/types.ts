@@ -562,6 +562,7 @@ export type Database = {
           id: string
           image_url: string | null
           included_items: Json | null
+          info_banner_url: string | null
           installment_entry_percentage: number | null
           installment_entry_value: number | null
           installment_has_interest: boolean | null
@@ -570,6 +571,7 @@ export type Database = {
           itinerary: string | null
           max_participants: number | null
           not_included_items: Json | null
+          payment_banner_url: string | null
           payment_methods: Json | null
           price: number | null
           services_banner_url: string | null
@@ -589,6 +591,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           included_items?: Json | null
+          info_banner_url?: string | null
           installment_entry_percentage?: number | null
           installment_entry_value?: number | null
           installment_has_interest?: boolean | null
@@ -597,6 +600,7 @@ export type Database = {
           itinerary?: string | null
           max_participants?: number | null
           not_included_items?: Json | null
+          payment_banner_url?: string | null
           payment_methods?: Json | null
           price?: number | null
           services_banner_url?: string | null
@@ -616,6 +620,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           included_items?: Json | null
+          info_banner_url?: string | null
           installment_entry_percentage?: number | null
           installment_entry_value?: number | null
           installment_has_interest?: boolean | null
@@ -624,6 +629,7 @@ export type Database = {
           itinerary?: string | null
           max_participants?: number | null
           not_included_items?: Json | null
+          payment_banner_url?: string | null
           payment_methods?: Json | null
           price?: number | null
           services_banner_url?: string | null

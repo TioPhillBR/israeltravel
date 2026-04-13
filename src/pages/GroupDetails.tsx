@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Clock, Check, X, CreditCard, FileText, Image as ImageIcon, Banknote, QrCode } from "lucide-react";
+import { ArrowLeft, Calendar, DollarSign, MapPin, Users, Check, X, Image as ImageIcon } from "lucide-react";
 import whatsappLogo from "@/assets/whatsapp-logo.png";
 const GroupDetails = () => {
   const {
@@ -179,7 +179,7 @@ const GroupDetails = () => {
             </div>}
 
           {group.itinerary && <div className="mb-8">
-              <h2 className="text-2xl font-bold mb-4">Roteiro</h2>
+              <h2 className="text-2xl font-bold mb-4">Síntese do Roteiro</h2>
               <div className="bg-secondary/30 rounded-lg p-6 prose prose-invert max-w-none">
                 <div dangerouslySetInnerHTML={{
               __html: group.itinerary
@@ -205,11 +205,11 @@ const GroupDetails = () => {
           {/* Banner Serviços Incluídos */}
           {group.services_banner_url && (
             <div className="mb-12">
-              <h2 className="text-2xl font-bold mb-6">Serviços Incluídos</h2>
+              <h2 className="text-2xl font-bold mb-6">Serviços Incluídos e Serviços Não Incluídos</h2>
               <div className="w-full rounded-lg overflow-hidden shadow-lg">
                 <img 
                   src={group.services_banner_url} 
-                  alt="Serviços Incluídos" 
+                  alt="Serviços Incluídos e Serviços Não Incluídos" 
                   className="w-full h-auto object-cover"
                   style={{ minHeight: '120px', maxHeight: '180px', objectFit: 'cover' }}
                 />
@@ -219,9 +219,9 @@ const GroupDetails = () => {
 
           <Separator className="my-12" />
 
-          {/* O que está incluído e não incluído */}
+          {/* Serviços Incluídos e Não Incluídos */}
           {(group.included_items && group.included_items.length > 0 || group.not_included_items && group.not_included_items.length > 0) && <div className="mb-12">
-              <h2 className="text-2xl font-bold mb-6">O que está incluído</h2>
+              <h2 className="text-2xl font-bold mb-6">Serviços Incluídos e Serviços Não Incluídos</h2>
               <div className="grid md:grid-cols-2 gap-8">
                 {/* Incluído */}
                 {group.included_items && group.included_items.length > 0 && <div>
@@ -249,62 +249,24 @@ const GroupDetails = () => {
 
           <Separator className="my-12" />
 
-          {/* Formas de Pagamento */}
-          {group.payment_methods && group.payment_methods.some((pm: any) => pm.enabled) && (
+          {/* Banner após o roteiro (antigo Formas de Pagamento) */}
+          {group.payment_banner_url && (
             <div className="mb-12">
-              <h2 className="text-2xl font-bold mb-6">Formas de Pagamento</h2>
-              <div className="grid md:grid-cols-3 gap-4">
-                {group.payment_methods
-                  .filter((pm: any) => pm.enabled)
-                  .map((pm: any, index: number) => {
-                    const icon = pm.method === "pix" ? QrCode : pm.method === "boleto" ? Banknote : CreditCard;
-                    const IconComponent = icon;
-                    const discountedPrice = group.price && pm.discount_percentage > 0 
-                      ? group.price * (1 - pm.discount_percentage / 100)
-                      : null;
-                    
-                    return (
-                      <Card key={index} className={pm.discount_percentage > 0 ? "border-green-500/50 bg-green-500/5" : "border-primary/30"}>
-                        <CardContent className="pt-6">
-                          <div className="flex flex-col items-center text-center gap-3">
-                            <IconComponent className={`h-10 w-10 ${pm.discount_percentage > 0 ? "text-green-600" : "text-primary"}`} />
-                            <div>
-                              <h3 className="font-semibold text-lg">{pm.label}</h3>
-                              {pm.discount_percentage > 0 ? (
-                                <div className="mt-2">
-                                  <Badge className="bg-green-500/20 text-green-600 border-green-500/30">
-                                    {pm.discount_percentage}% de desconto
-                                  </Badge>
-                                  {discountedPrice && (
-                                    <p className="mt-2">
-                                      <span className="text-sm text-muted-foreground line-through">
-                                        R$ {group.price.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                                      </span>
-                                      <br />
-                                      <span className="text-xl font-bold text-green-600">
-                                        R$ {discountedPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                                      </span>
-                                    </p>
-                                  )}
-                                </div>
-                              ) : (
-                                <p className="text-sm text-muted-foreground mt-1">Valor integral</p>
-                              )}
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
+              <div className="w-full rounded-lg overflow-hidden shadow-lg">
+                <img 
+                  src={group.payment_banner_url} 
+                  alt="Banner informativo" 
+                  className="w-full h-auto object-cover"
+                />
               </div>
             </div>
           )}
 
           <Separator className="my-12" />
 
-          {/* Cronograma Dia a Dia */}
+          {/* Roteiro da Viagem */}
           {group.daily_schedule && group.daily_schedule.length > 0 && <div className="mb-12">
-              <h2 className="text-2xl font-bold mb-6">Cronograma Dia a Dia</h2>
+              <h2 className="text-2xl font-bold mb-6">Roteiro da Viagem</h2>
               <div className="space-y-4">
                 {group.daily_schedule.map((day: any, index: number) => <Card key={index}>
                     <CardContent className="pt-6">
@@ -367,45 +329,20 @@ const GroupDetails = () => {
 
           <Separator className="my-12" />
 
-          {/* Informações Importantes */}
-          <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6">Informações Importantes</h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center text-center gap-3">
-                    <Clock className="h-8 w-8 text-primary" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Duração</h3>
-                      <p className="text-sm text-muted-foreground">10 dias / 9 noites</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center text-center gap-3">
-                    <Users className="h-8 w-8 text-primary" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Grupo</h3>
-                      <p className="text-sm text-muted-foreground">Máximo 45 pessoas</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center text-center gap-3">
-                    <MapPin className="h-8 w-8 text-primary" />
-                    <div>
-                      <h3 className="font-semibold mb-1">Destinos</h3>
-                      <p className="text-sm text-muted-foreground">20+ locais sagrados</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+          {/* Informações Importantes - Banner */}
+          {group.info_banner_url && (
+            <div className="mb-12">
+              <h2 className="text-2xl font-bold mb-6">Informações Importantes</h2>
+              <div className="w-full rounded-lg overflow-hidden shadow-lg">
+                <img 
+                  src={group.info_banner_url} 
+                  alt="Informações Importantes" 
+                  className="w-full h-auto object-cover"
+                  style={{ minHeight: '120px', maxHeight: '180px', objectFit: 'cover' }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Vagas Restantes */}
           {vagasRestantes !== null && (
