@@ -760,7 +760,7 @@ const AdminGroups = () => {
                     <TabsList className="grid w-full grid-cols-5">
                       <TabsTrigger value="basic">Básico</TabsTrigger>
                       <TabsTrigger value="content">Conteúdo</TabsTrigger>
-                      <TabsTrigger value="schedule">Cronograma</TabsTrigger>
+                      <TabsTrigger value="schedule">Roteiro da Viagem</TabsTrigger>
                       <TabsTrigger value="gallery">Galeria</TabsTrigger>
                       <TabsTrigger value="testimonials">Depoimentos</TabsTrigger>
                     </TabsList>
