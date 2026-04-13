@@ -1882,7 +1882,30 @@ const AdminGroups = () => {
           title="Recortar Banner de Serviços"
         />
 
-        {/* Dialog de Crop da Galeria */}
+        {/* Dialog de Crop do Banner de Pagamento */}
+        <ImageCropDialog
+          open={paymentBannerCropOpen}
+          onOpenChange={setPaymentBannerCropOpen}
+          imageSrc={paymentBannerImageSrc}
+          aspectRatio={16 / 9}
+          targetWidth={1920}
+          targetHeight={1080}
+          onCropComplete={handlePaymentBannerCropComplete}
+          title="Recortar Banner (16:9)"
+        />
+
+        {/* Dialog de Crop do Banner de Informações */}
+        <ImageCropDialog
+          open={infoBannerCropOpen}
+          onOpenChange={setInfoBannerCropOpen}
+          imageSrc={infoBannerImageSrc}
+          aspectRatio={1200 / 180}
+          targetWidth={1200}
+          targetHeight={180}
+          onCropComplete={handleInfoBannerCropComplete}
+          title="Recortar Banner Informações"
+        />
+
         <GalleryCropDialog
           open={galleryCropOpen}
           onOpenChange={setGalleryCropOpen}
