@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
@@ -23,6 +24,7 @@ import AdminCompany from "./pages/AdminCompany";
 import AdminSocialMedia from "./pages/AdminSocialMedia";
 import AdminCostCalculator from "./pages/AdminCostCalculator";
 import AdminGroupManagement from "./pages/AdminGroupManagement";
+import AdminBanners from "./pages/AdminBanners";
 import Profile from "./pages/Profile";
 import FlightBookingPage from "./pages/FlightBookingPage";
 import NotFound from "./pages/NotFound";
@@ -57,6 +59,7 @@ const App = () => (
           <Route path="/admin/redes-sociais" element={<ProtectedRoute requireAdmin><AdminSocialMedia /></ProtectedRoute>} />
           <Route path="/admin/calculadora" element={<ProtectedRoute requireAdmin><AdminCostCalculator /></ProtectedRoute>} />
           <Route path="/admin/gestao-grupos" element={<ProtectedRoute requireAdmin><AdminGroupManagement /></ProtectedRoute>} />
+          <Route path="/admin/banners" element={<ProtectedRoute requireAdmin><AdminBanners /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -16,30 +17,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import flightHero1 from "@/assets/flight-hero-1.jpg";
-import flightHero2 from "@/assets/flight-hero-2.jpg";
-import flightHero3 from "@/assets/flight-hero-3.jpg";
 
-const heroSlides = [
+const fallbackSlides = [
   {
     image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000",
     title: "Passagens Aéreas",
     subtitle: "Encontre as melhores ofertas para sua viagem dos sonhos!",
-  },
-  {
-    image: flightHero1,
-    title: "Voe com os\nMelhores Preços",
-    subtitle: "Comparamos tarifas para garantir a melhor economia na sua viagem",
-  },
-  {
-    image: flightHero2,
-    title: "Destinos\nIncríveis te Esperam",
-    subtitle: "Do Brasil para o mundo — planeje sua próxima aventura conosco",
-  },
-  {
-    image: flightHero3,
-    title: "Viaje com\nTranquilidade",
-    subtitle: "Atendimento personalizado do orçamento ao embarque",
   },
 ];
 
@@ -65,6 +48,28 @@ const FlightBookingPage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
+  const { data: dbBanners } = useQuery({
+    queryKey: ["banners", "passagens"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("banners")
+        .select("*")
+        .eq("page", "passagens")
+        .eq("active", true)
+        .order("order_index", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const heroSlides = dbBanners && dbBanners.length > 0
+    ? dbBanners.map((b) => ({ image: b.image_url, title: b.title, subtitle: b.subtitle || "" }))
+    : fallbackSlides;
+
+  useEffect(() => {
+    setCurrentSlide(0);
+  }, [dbBanners]);
+
   const goToSlide = useCallback(
     (index: number) => {
       if (isTransitioning) return;
@@ -75,13 +80,14 @@ const FlightBookingPage = () => {
     [isTransitioning]
   );
 
-  const nextSlide = useCallback(() => goToSlide((currentSlide + 1) % heroSlides.length), [currentSlide, goToSlide]);
-  const prevSlide = useCallback(() => goToSlide((currentSlide - 1 + heroSlides.length) % heroSlides.length), [currentSlide, goToSlide]);
+  const nextSlide = useCallback(() => goToSlide((currentSlide + 1) % heroSlides.length), [currentSlide, goToSlide, heroSlides.length]);
+  const prevSlide = useCallback(() => goToSlide((currentSlide - 1 + heroSlides.length) % heroSlides.length), [currentSlide, goToSlide, heroSlides.length]);
 
   useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const timer = setInterval(nextSlide, 6000);
     return () => clearInterval(timer);
-  }, [nextSlide]);
+  }, [nextSlide, heroSlides.length]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
