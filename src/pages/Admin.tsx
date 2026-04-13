@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Package, Image, Video, Mail, FileText, Users, Plane, HelpCircle, Building2, Share2, ExternalLink, Calculator } from "lucide-react";
+import { LogOut, Package, Image, Video, Mail, FileText, Users, Plane, HelpCircle, Building2, Share2, ExternalLink, Calculator, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.avif";
 import { useAuth } from "@/hooks/useAuth";
@@ -170,6 +170,15 @@ const Admin = () => {
           >
             <Users className="h-8 w-8 text-primary" />
             <span className="text-lg font-semibold">Gestão de Grupos</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            className="h-32 flex flex-col items-center justify-center gap-3 hover:shadow-medium transition-smooth"
+            onClick={() => navigate("/admin/banners")}
+          >
+            <ImageIcon className="h-8 w-8 text-primary" />
+            <span className="text-lg font-semibold">Banners Rotativos</span>
           </Button>
         </div>
       </main>
