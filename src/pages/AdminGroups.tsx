@@ -51,6 +51,8 @@ const AdminGroups = () => {
     description: "",
     image_url: "",
     services_banner_url: "",
+    payment_banner_url: "",
+    info_banner_url: "",
     year: new Date().getFullYear(),
     price: "",
     max_participants: "",
@@ -91,6 +93,18 @@ const AdminGroups = () => {
   const [bannerCropOpen, setBannerCropOpen] = useState(false);
   const [bannerImageSrc, setBannerImageSrc] = useState("");
   const [bannerDragActive, setBannerDragActive] = useState(false);
+  
+  // Estados para banner de pagamento (16:9 - 1920x1080)
+  const [paymentBannerCropOpen, setPaymentBannerCropOpen] = useState(false);
+  const [paymentBannerImageSrc, setPaymentBannerImageSrc] = useState("");
+  const [paymentBannerDragActive, setPaymentBannerDragActive] = useState(false);
+  const [isUploadingPaymentBanner, setIsUploadingPaymentBanner] = useState(false);
+  
+  // Estados para banner de informações (1200x180)
+  const [infoBannerCropOpen, setInfoBannerCropOpen] = useState(false);
+  const [infoBannerImageSrc, setInfoBannerImageSrc] = useState("");
+  const [infoBannerDragActive, setInfoBannerDragActive] = useState(false);
+  const [isUploadingInfoBanner, setIsUploadingInfoBanner] = useState(false);
   
   // Estados para crop da imagem principal
   const [mainImageCropOpen, setMainImageCropOpen] = useState(false);
