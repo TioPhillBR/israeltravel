@@ -1093,96 +1093,105 @@ const AdminGroups = () => {
                         </div>
                       </div>
 
-                      {/* Formas de Pagamento */}
+                      {/* Banner após Roteiro (16:9 - 1920x1080) */}
                       <div className="space-y-4 border rounded-lg p-4 bg-secondary/20">
-                        <Label className="text-base font-semibold">Formas de Pagamento</Label>
-                        <p className="text-xs text-muted-foreground">Configure as formas de pagamento e seus descontos. Arraste para reordenar.</p>
-                        
-                        <DndContext
-                          sensors={sensors}
-                          collisionDetection={closestCenter}
-                          onDragEnd={(event: DragEndEvent) => {
-                            const { active, over } = event;
-                            if (over && active.id !== over.id) {
-                              const oldIndex = formData.payment_methods.findIndex(pm => pm.method === active.id);
-                              const newIndex = formData.payment_methods.findIndex(pm => pm.method === over.id);
-                              const newOrder = arrayMove(formData.payment_methods, oldIndex, newIndex);
-                              setFormData({ ...formData, payment_methods: newOrder });
-                            }
-                          }}
-                        >
-                          <SortableContext
-                            items={formData.payment_methods.map(pm => pm.method)}
-                            strategy={verticalListSortingStrategy}
+                        <Label className="text-base font-semibold">Banner (após o roteiro)</Label>
+                        <p className="text-xs text-muted-foreground">Banner exibido após o roteiro da viagem. Dimensões recomendadas: 1920x1080px (16:9).</p>
+                        <div className="space-y-2">
+                          <div
+                            className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
+                              paymentBannerDragActive 
+                                ? "border-primary bg-primary/10" 
+                                : "border-muted-foreground/30 hover:border-primary/50"
+                            }`}
+                            onDragOver={(e) => { e.preventDefault(); setPaymentBannerDragActive(true); }}
+                            onDragLeave={() => setPaymentBannerDragActive(false)}
+                            onDrop={handlePaymentBannerDrop}
                           >
-                            <div className="space-y-3">
-                              {formData.payment_methods.map((pm, index) => (
-                                <SortablePaymentMethodItem
-                                  key={pm.method}
-                                  pm={pm}
-                                  index={index}
-                                  price={formData.price}
-                                  onUpdate={updatePaymentMethod}
-                                  onRemove={(idx) => {
-                                    setFormData({
-                                      ...formData,
-                                      payment_methods: formData.payment_methods.filter((_, i) => i !== idx)
-                                    });
-                                  }}
-                                />
-                              ))}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handlePaymentBannerFileSelect}
+                              className="hidden"
+                              id="payment-banner-upload"
+                            />
+                            <div className="flex flex-col items-center gap-2">
+                              {isUploadingPaymentBanner ? (
+                                <>
+                                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Enviando...</p>
+                                </>
+                              ) : (
+                                <>
+                                  <Crop className="h-8 w-8 text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Arraste uma imagem aqui ou</p>
+                                  <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById('payment-banner-upload')?.click()}>
+                                    Selecione um arquivo
+                                  </Button>
+                                  <p className="text-xs text-muted-foreground">Dimensões: 1920x1080px (16:9)</p>
+                                </>
+                              )}
                             </div>
-                          </SortableContext>
-                        </DndContext>
-
-                        {/* Adicionar nova forma de pagamento */}
-                        <div className="border-t pt-4 mt-4">
-                          <Label className="text-sm font-medium mb-2 block">Adicionar Nova Forma de Pagamento</Label>
-                          <div className="flex gap-2 items-end">
-                            <div className="flex-1">
-                              <Label className="text-xs text-muted-foreground">Nome</Label>
-                              <Input
-                                placeholder="Ex: Transferência Bancária"
-                                value={newPaymentMethod.label}
-                                onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, label: e.target.value })}
-                              />
-                            </div>
-                            <div className="w-24">
-                              <Label className="text-xs text-muted-foreground">Desconto %</Label>
-                              <Input
-                                type="number"
-                                min="0"
-                                max="100"
-                                placeholder="0"
-                                value={newPaymentMethod.discount_percentage || ""}
-                                onChange={(e) => setNewPaymentMethod({ ...newPaymentMethod, discount_percentage: parseFloat(e.target.value) || 0 })}
-                              />
-                            </div>
-                            <Button
-                              type="button"
-                              disabled={!newPaymentMethod.label.trim()}
-                              onClick={() => {
-                                if (newPaymentMethod.label.trim()) {
-                                  const methodId = newPaymentMethod.label.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') + '_' + Date.now();
-                                  setFormData({
-                                    ...formData,
-                                    payment_methods: [
-                                      ...formData.payment_methods,
-                                      {
-                                        method: methodId,
-                                        label: newPaymentMethod.label.trim(),
-                                        discount_percentage: newPaymentMethod.discount_percentage,
-                                        enabled: true
-                                      }
-                                    ]
-                                  });
-                                  setNewPaymentMethod({ label: "", discount_percentage: 0 });
-                                }
-                              }}
-                            >
-                              <Plus className="h-4 w-4" />
-                            </Button>
                           </div>
+                          {formData.payment_banner_url && (
+                            <div className="relative rounded-lg overflow-hidden border">
+                              <img src={formData.payment_banner_url} alt="Preview Banner" className="w-full h-auto object-cover" />
+                              <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={() => setFormData({ ...formData, payment_banner_url: "" })}>
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Banner Informações Importantes (1200x180) */}
+                      <div className="space-y-4 border rounded-lg p-4 bg-secondary/20">
+                        <Label className="text-base font-semibold">Banner Informações Importantes</Label>
+                        <p className="text-xs text-muted-foreground">Banner horizontal para a seção de informações importantes. Dimensões recomendadas: 1200x180px.</p>
+                        <div className="space-y-2">
+                          <div
+                            className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
+                              infoBannerDragActive 
+                                ? "border-primary bg-primary/10" 
+                                : "border-muted-foreground/30 hover:border-primary/50"
+                            }`}
+                            onDragOver={(e) => { e.preventDefault(); setInfoBannerDragActive(true); }}
+                            onDragLeave={() => setInfoBannerDragActive(false)}
+                            onDrop={handleInfoBannerDrop}
+                          >
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleInfoBannerFileSelect}
+                              className="hidden"
+                              id="info-banner-upload"
+                            />
+                            <div className="flex flex-col items-center gap-2">
+                              {isUploadingInfoBanner ? (
+                                <>
+                                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Enviando...</p>
+                                </>
+                              ) : (
+                                <>
+                                  <Crop className="h-8 w-8 text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Arraste uma imagem aqui ou</p>
+                                  <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById('info-banner-upload')?.click()}>
+                                    Selecione um arquivo
+                                  </Button>
+                                  <p className="text-xs text-muted-foreground">Dimensões: 1200x180px (banner horizontal)</p>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                          {formData.info_banner_url && (
+                            <div className="relative rounded-lg overflow-hidden border" style={{ maxHeight: '180px' }}>
+                              <img src={formData.info_banner_url} alt="Preview Banner Info" className="w-full h-auto object-cover" />
+                              <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={() => setFormData({ ...formData, info_banner_url: "" })}>
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          )}
                         </div>
                       </div>
 
