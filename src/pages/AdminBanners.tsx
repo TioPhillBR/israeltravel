@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +15,24 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { ImageCropDialog } from "@/components/ImageCropDialog";
 import { compressImage, fileToDataUrl, validateImageFile } from "@/lib/imageUtils";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 
 interface Banner {
   id: string;
@@ -26,6 +44,79 @@ interface Banner {
   active: boolean;
   created_at: string;
   updated_at: string;
+}
+
+// Sortable row component
+function SortableBannerRow({
+  banner,
+  onEdit,
+  onDelete,
+}: {
+  banner: Banner;
+  onEdit: (banner: Banner) => void;
+  onDelete: (id: string) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: banner.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <TableRow ref={setNodeRef} style={style}>
+      <TableCell>
+        <button
+          className="cursor-grab active:cursor-grabbing touch-none p-1"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="h-4 w-4 text-muted-foreground" />
+        </button>
+      </TableCell>
+      <TableCell>
+        <img
+          src={banner.image_url}
+          alt={banner.title}
+          className="w-24 h-14 object-cover rounded"
+        />
+      </TableCell>
+      <TableCell className="whitespace-pre-line max-w-[200px]">{banner.title}</TableCell>
+      <TableCell className="max-w-[250px] truncate">{banner.subtitle}</TableCell>
+      <TableCell>
+        <span className={`px-2 py-1 rounded text-xs ${banner.active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+          {banner.active ? "Sim" : "Não"}
+        </span>
+      </TableCell>
+      <TableCell>
+        <div className="flex gap-2">
+          <Button variant="ghost" size="icon" onClick={() => onEdit(banner)}>
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-destructive"
+            onClick={() => {
+              if (confirm("Tem certeza que deseja remover este banner?")) {
+                onDelete(banner.id);
+              }
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
 }
 
 const AdminBanners = () => {
@@ -46,6 +137,12 @@ const AdminBanners = () => {
   const [cropOpen, setCropOpen] = useState(false);
   const [cropImageSrc, setCropImageSrc] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+
+  // DnD sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   const { data: banners = [], isLoading } = useQuery({
     queryKey: ["admin-banners", selectedPage],
@@ -89,6 +186,22 @@ const AdminBanners = () => {
       closeDialog();
     },
     onError: () => toast.error("Erro ao salvar banner"),
+  });
+
+  const reorderMutation = useMutation({
+    mutationFn: async (reorderedBanners: Banner[]) => {
+      const updates = reorderedBanners.map((b, index) =>
+        supabase.from("banners").update({ order_index: index }).eq("id", b.id)
+      );
+      const results = await Promise.all(updates);
+      const failed = results.find((r) => r.error);
+      if (failed?.error) throw failed.error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-banners"] });
+      toast.success("Ordem atualizada!");
+    },
+    onError: () => toast.error("Erro ao reordenar banners"),
   });
 
   const deleteMutation = useMutation({
@@ -144,6 +257,19 @@ const AdminBanners = () => {
       id: editingBanner?.id,
       page: selectedPage,
     });
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = banners.findIndex((b) => b.id === active.id);
+    const newIndex = banners.findIndex((b) => b.id === over.id);
+    const reordered = arrayMove(banners, oldIndex, newIndex);
+
+    // Optimistic update
+    queryClient.setQueryData(["admin-banners", selectedPage], reordered);
+    reorderMutation.mutate(reordered);
   };
 
   const handleImageFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -239,58 +365,37 @@ const AdminBanners = () => {
         ) : (
           <Card>
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[60px]">Ordem</TableHead>
-                    <TableHead className="w-[120px]">Imagem</TableHead>
-                    <TableHead>Título</TableHead>
-                    <TableHead>Subtítulo</TableHead>
-                    <TableHead className="w-[80px]">Ativo</TableHead>
-                    <TableHead className="w-[120px]">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {banners.map((banner) => (
-                    <TableRow key={banner.id}>
-                      <TableCell className="font-medium">{(banner.order_index ?? 0) + 1}</TableCell>
-                      <TableCell>
-                        <img
-                          src={banner.image_url}
-                          alt={banner.title}
-                          className="w-24 h-14 object-cover rounded"
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+                modifiers={[restrictToVerticalAxis]}
+              >
+                <SortableContext items={banners.map((b) => b.id)} strategy={verticalListSortingStrategy}>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[50px]"></TableHead>
+                        <TableHead className="w-[120px]">Imagem</TableHead>
+                        <TableHead>Título</TableHead>
+                        <TableHead>Subtítulo</TableHead>
+                        <TableHead className="w-[80px]">Ativo</TableHead>
+                        <TableHead className="w-[120px]">Ações</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {banners.map((banner) => (
+                        <SortableBannerRow
+                          key={banner.id}
+                          banner={banner}
+                          onEdit={openEdit}
+                          onDelete={(id) => deleteMutation.mutate(id)}
                         />
-                      </TableCell>
-                      <TableCell className="whitespace-pre-line max-w-[200px]">{banner.title}</TableCell>
-                      <TableCell className="max-w-[250px] truncate">{banner.subtitle}</TableCell>
-                      <TableCell>
-                        <span className={`px-2 py-1 rounded text-xs ${banner.active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                          {banner.active ? "Sim" : "Não"}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openEdit(banner)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive"
-                            onClick={() => {
-                              if (confirm("Tem certeza que deseja remover este banner?")) {
-                                deleteMutation.mutate(banner.id);
-                              }
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </SortableContext>
+              </DndContext>
             </CardContent>
           </Card>
         )}
@@ -360,23 +465,12 @@ const AdminBanners = () => {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Ordem</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={formData.order_index}
-                    onChange={(e) => setFormData((p) => ({ ...p, order_index: parseInt(e.target.value) || 0 }))}
-                  />
-                </div>
-                <div className="flex items-center gap-3 pt-6">
-                  <Switch
-                    checked={formData.active}
-                    onCheckedChange={(checked) => setFormData((p) => ({ ...p, active: checked }))}
-                  />
-                  <Label>Ativo</Label>
-                </div>
+              <div className="flex items-center gap-3 pt-2">
+                <Switch
+                  checked={formData.active}
+                  onCheckedChange={(checked) => setFormData((p) => ({ ...p, active: checked }))}
+                />
+                <Label>Ativo</Label>
               </div>
               <div className="flex gap-2 justify-end pt-2">
                 <Button type="button" variant="outline" onClick={closeDialog}>
