@@ -489,6 +489,86 @@ const AdminGroups = () => {
     }
   };
 
+  // Handlers para banner de pagamento (16:9 - 1920x1080)
+  const handlePaymentBannerFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !handleValidateImageFile(file)) return;
+    const dataUrl = await fileToDataUrl(file);
+    setPaymentBannerImageSrc(dataUrl);
+    setPaymentBannerCropOpen(true);
+    e.target.value = '';
+  };
+
+  const handlePaymentBannerDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setPaymentBannerDragActive(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file || !handleValidateImageFile(file)) return;
+    const dataUrl = await fileToDataUrl(file);
+    setPaymentBannerImageSrc(dataUrl);
+    setPaymentBannerCropOpen(true);
+  };
+
+  const handlePaymentBannerCropComplete = async (croppedBlob: Blob) => {
+    setIsUploadingPaymentBanner(true);
+    try {
+      const compressedBlob = await compressImage(croppedBlob, 1920, 0.85);
+      const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
+      const filePath = `banners/${fileName}`;
+      const { error: uploadError } = await supabase.storage.from('travel-images').upload(filePath, compressedBlob, { contentType: 'image/jpeg' });
+      if (uploadError) throw uploadError;
+      const { data: { publicUrl } } = supabase.storage.from('travel-images').getPublicUrl(filePath);
+      setFormData({ ...formData, payment_banner_url: publicUrl });
+      toast.success('Banner carregado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao fazer upload do banner');
+    } finally {
+      setIsUploadingPaymentBanner(false);
+      setPaymentBannerImageSrc("");
+    }
+  };
+
+  // Handlers para banner de informações (1200x180)
+  const handleInfoBannerFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !handleValidateImageFile(file)) return;
+    const dataUrl = await fileToDataUrl(file);
+    setInfoBannerImageSrc(dataUrl);
+    setInfoBannerCropOpen(true);
+    e.target.value = '';
+  };
+
+  const handleInfoBannerDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setInfoBannerDragActive(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file || !handleValidateImageFile(file)) return;
+    const dataUrl = await fileToDataUrl(file);
+    setInfoBannerImageSrc(dataUrl);
+    setInfoBannerCropOpen(true);
+  };
+
+  const handleInfoBannerCropComplete = async (croppedBlob: Blob) => {
+    setIsUploadingInfoBanner(true);
+    try {
+      const compressedBlob = await compressImage(croppedBlob, 1200, 0.85);
+      const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
+      const filePath = `banners/${fileName}`;
+      const { error: uploadError } = await supabase.storage.from('travel-images').upload(filePath, compressedBlob, { contentType: 'image/jpeg' });
+      if (uploadError) throw uploadError;
+      const { data: { publicUrl } } = supabase.storage.from('travel-images').getPublicUrl(filePath);
+      setFormData({ ...formData, info_banner_url: publicUrl });
+      toast.success('Banner carregado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      toast.error('Erro ao fazer upload do banner');
+    } finally {
+      setIsUploadingInfoBanner(false);
+      setInfoBannerImageSrc("");
+    }
+  };
+
   // Handlers para galeria de múltiplas imagens
   const handleGalleryFilesSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
