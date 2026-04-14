@@ -85,14 +85,14 @@ const FlightBookingPage = () => {
             key={currentSlide}
             className="text-4xl md:text-5xl font-bold text-center mb-4 animate-fade-in whitespace-pre-line"
           >
-            {heroSlides[currentSlide].title}
+            {heroSlides[currentSlide]?.title ?? ""}
           </h1>
           <p
             key={`sub-${currentSlide}`}
             className="text-xl md:text-2xl text-center max-w-2xl animate-fade-in"
             style={{ animationDelay: "0.15s" }}
           >
-            {heroSlides[currentSlide].subtitle}
+            {heroSlides[currentSlide]?.subtitle ?? ""}
           </p>
         </div>
 
