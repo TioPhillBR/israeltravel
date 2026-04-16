@@ -5,6 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Plane, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Navbar } from "@/components/Navbar";
+
+const getWhatsAppLink = (phone: string) => {
+  let cleanNumber = phone.replace(/\D/g, '');
+  if (!cleanNumber.startsWith('55')) {
+    cleanNumber = '55' + cleanNumber;
+  }
+  return `https://wa.me/${cleanNumber}`;
+};
 import { Footer } from "@/components/Footer";
 
 const fallbackSlides = [
