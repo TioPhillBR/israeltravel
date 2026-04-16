@@ -99,32 +99,8 @@ const FlightBookingPage = () => {
               opacity: idx === currentSlide ? 1 : 0,
               zIndex: idx === currentSlide ? 1 : 0,
             }}
-          >
-            <div className="absolute inset-0 bg-black/30" />
-          </div>
+          />
         ))}
-        {(heroSlides[currentSlide]?.title || heroSlides[currentSlide]?.subtitle) && (
-          <div className="relative z-10 h-full flex flex-col items-center justify-center text-white px-4">
-            <Plane className="h-16 w-16 mb-4" />
-            {heroSlides[currentSlide]?.title && (
-              <h1
-                key={currentSlide}
-                className="text-4xl md:text-5xl font-bold text-center mb-4 animate-fade-in whitespace-pre-line"
-              >
-                {heroSlides[currentSlide].title}
-              </h1>
-            )}
-            {heroSlides[currentSlide]?.subtitle && (
-              <p
-                key={`sub-${currentSlide}`}
-                className="text-xl md:text-2xl text-center max-w-2xl animate-fade-in"
-                style={{ animationDelay: "0.15s" }}
-              >
-                {heroSlides[currentSlide].subtitle}
-              </p>
-            )}
-          </div>
-        )}
 
         {heroSlides.length > 1 && (
           <>
