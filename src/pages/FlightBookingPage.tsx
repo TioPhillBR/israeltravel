@@ -41,6 +41,22 @@ const FlightBookingPage = () => {
     },
   });
 
+  const { data: companyInfo } = useQuery({
+    queryKey: ["company-info"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_info")
+        .select("whatsapp")
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const whatsappLink = companyInfo?.whatsapp
+    ? getWhatsAppLink(companyInfo.whatsapp)
+    : "https://wa.me/5511999999999";
+
   const heroSlides = dbBanners && dbBanners.length > 0
     ? dbBanners.map((b) => ({ image: b.image_url, title: b.title, subtitle: b.subtitle || "" }))
     : fallbackSlides;
