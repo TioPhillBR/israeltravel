@@ -166,7 +166,7 @@ const FlightBookingPage = () => {
             </p>
             <Button size="lg" asChild className="w-full">
               <a
-                href="https://wa.me/5511999999999"
+                href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
               >
