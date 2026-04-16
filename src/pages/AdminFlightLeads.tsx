@@ -252,8 +252,8 @@ const AdminFlightLeads = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title || !formData.image_url) {
-      toast.error("Título e imagem são obrigatórios");
+    if (!formData.image_url) {
+      toast.error("Imagem é obrigatória");
       return;
     }
     saveMutation.mutate({
@@ -410,7 +410,7 @@ const AdminFlightLeads = () => {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label>Título *</Label>
+                <Label>Título (opcional)</Label>
                 <Textarea
                   value={formData.title}
                   onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
