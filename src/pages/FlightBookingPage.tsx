@@ -5,6 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Plane, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Navbar } from "@/components/Navbar";
+
+const getWhatsAppLink = (phone: string) => {
+  let cleanNumber = phone.replace(/\D/g, '');
+  if (!cleanNumber.startsWith('55')) {
+    cleanNumber = '55' + cleanNumber;
+  }
+  return `https://wa.me/${cleanNumber}`;
+};
 import { Footer } from "@/components/Footer";
 
 const fallbackSlides = [
@@ -32,6 +40,22 @@ const FlightBookingPage = () => {
       return data;
     },
   });
+
+  const { data: companyInfo } = useQuery({
+    queryKey: ["company-info"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_info")
+        .select("whatsapp")
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const whatsappLink = companyInfo?.whatsapp
+    ? getWhatsAppLink(companyInfo.whatsapp)
+    : "https://wa.me/5511999999999";
 
   const heroSlides = dbBanners && dbBanners.length > 0
     ? dbBanners.map((b) => ({ image: b.image_url, title: b.title, subtitle: b.subtitle || "" }))
@@ -142,7 +166,7 @@ const FlightBookingPage = () => {
             </p>
             <Button size="lg" asChild className="w-full">
               <a
-                href="https://wa.me/5511999999999"
+                href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
               >
